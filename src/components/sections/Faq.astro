@@ -1,0 +1,245 @@
+---
+// Faq: Figma desktop 3:101 (486 tall), phone 4:210 (632 tall); search states from 6:265 (results) and 6:279 / 6:543
+// (no match). Prompt 04 built the static list; Prompt 08 adds the search.
+// JS off: exactly the Prompt 04 section: the four `featured` entries of src/data/faq.json as native <details>/<summary>
+// (first open), the Prompt 04 intro sentence, and NO search field (it is display:none until <html> has the `js` class,
+// which the head script sets before first paint, so the field never pops in and there is never a dead control).
+// JS on: the field from the frame (label "Search", visually hidden; placeholder from the frame), results from the pure
+// matcher in src/lib/faq-search.js (behaviour: src/scripts/faq.js). Results reuse the same item markup through a
+// <template>; the no-match box (6:287) offers the phone and the appointment card. Nothing typed is sent, stored or
+// logged, and nothing typed is ever shown back.
+// `+` / `−` markers are CSS. Colour: accent-text (#A8500A, 5.1:1 on page) instead of the frame's orange, which is
+// 2.8:1 on the light page and fails the 3:1 minimum for a meaningful graphic (brief contrast rules).
+import SectionHeading from "../SectionHeading.astro";
+import Button from "../Button.astro";
+import faq from "../../data/faq.json";
+import { site } from "../../data/site.js";
+
+const items = faq.items.filter((i) => i.featured);
+if (items.length !== 4) throw new Error(`faq.json: expected 4 featured items, found ${items.length}.`);
+const copy = {
+  eyebrow: "FAQ",
+  title: "Quick answers",
+  intro: "The questions people ask most. If it is not here, call and a person will answer.",
+  /** 3:106: the frame's sentence, shown once the search field is there (JS on, desktop and tablet). */
+  introSearch: "Search the questions people ask most. If it is not here, call and a person will answer.",
+  label: "Search",
+  placeholder: "Search: brakes, hours, warranty...",
+  clear: "Clear search",
+  none: {
+    title: "We do not have an answer for that yet.",
+    text: `Call ${site.phone.display} or send a request and a person will answer. We never guess at prices or availability.`,
+    call: `Call ${site.phone.display}`,
+    request: "Request an appointment",
+  },
+};
+---
+<section class="faq" id="faq" aria-labelledby="faq-title" data-faq>
+  <div class="container faq__layout">
+    <div class="faq__intro">
+      <SectionHeading eyebrow={copy.eyebrow} title={copy.title} id="faq-title" class="faq__heading" />
+      <p class="faq__lead faq__lead--static">{copy.intro}</p>
+      <p class="faq__lead faq__lead--search">{copy.introSearch}</p>
+      <div class="faq__search" role="search" aria-label="Search the FAQ">
+        <label class="visually-hidden" for="faq-q">{copy.label}</label>
+        <input
+          class="faq__input"
+          id="faq-q"
+          type="search"
+          placeholder={copy.placeholder}
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="search"
+          maxlength="200"
+          aria-controls="faq-list"
+          aria-describedby="faq-count"
+          data-faq-input
+        />
+        <button type="button" class="faq__clear" aria-label={copy.clear} data-faq-clear hidden>
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="2" fill="none" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="faq__list" id="faq-list" data-faq-list>
+      {/* "3 answers" (6:265). Live region: always in the page, empty while the featured list shows. */}
+      <p class="faq__count" id="faq-count" aria-live="polite" aria-atomic="true" data-faq-count></p>
+
+      <div class="faq__items" data-faq-default>
+        {items.map((item, i) => (
+          <details class="faq__item" open={i === 0}>
+            <summary class="faq__q">
+              {item.questionShort ? (
+                <>
+                  <span class="faq__qtext faq__qtext--long">{item.question}</span>
+                  <span class="faq__qtext faq__qtext--short">{item.questionShort}</span>
+                </>
+              ) : (
+                <span class="faq__qtext">{item.question}</span>
+              )}
+            </summary>
+            <p class="faq__a">{item.answer}</p>
+          </details>
+        ))}
+      </div>
+
+      <div class="faq__items" data-faq-results hidden></div>
+
+      <div class="faq__none" data-faq-none hidden>
+        <h3 class="faq__none-title">{copy.none.title}</h3>
+        <p class="faq__none-text">{copy.none.text}</p>
+        <div class="faq__none-actions">
+          <Button href={site.phone.href}>{copy.none.call}</Button>
+          <Button href="#book" variant="outline">{copy.none.request}</Button>
+        </div>
+      </div>
+
+      {/* One result: the same markup as a featured item, filled with textContent only. */}
+      <template data-faq-template>
+        <details class="faq__item">
+          <summary class="faq__q">
+            <span class="faq__qtext faq__qtext--long" data-q></span>
+            <span class="faq__qtext faq__qtext--short" data-q-short></span>
+          </summary>
+          <p class="faq__a" data-a></p>
+        </details>
+      </template>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initFaq } from "../../scripts/faq.js";
+  initFaq(document.querySelector("[data-faq]"));
+</script>
+
+<style>
+  /* Phone (4:210): padding 48 / 20, every child 24 apart, items 16 / 0 with a top hairline, rows centred. */
+  .faq { background: var(--color-page); padding-block: var(--space-2xl); }
+  .faq__layout { display: flex; flex-direction: column; gap: var(--space-lg); }
+  .faq__intro { display: flex; flex-direction: column; gap: var(--space-lg); }
+  .faq__intro :global(.faq__heading) { gap: var(--space-lg); }
+  .faq__lead { color: var(--color-muted); font: 400 var(--text-body-md) var(--font-sans); max-width: 60ch; }
+
+  /* JS gating (no dead control with JS off; the `js` class is set in <head>, so nothing moves on load). */
+  .faq__lead--search, .faq__search { display: none; }
+  :global(html.js) .faq__search { display: block; }
+  /* Phone 4:210 has no intro sentence above the field; the JS-off phone keeps the Prompt 04 sentence. */
+  :global(html.js) .faq__lead--static { display: none; }
+
+  /* Search field (3:107 / 4:210; focus as 6:284). Outline uses border-field (#72869E, 3.6:1 on page) instead of the
+     frame's neutral (1.3:1), which fails the 3:1 minimum for a field boundary. 52px tall like Field. */
+  .faq__search { position: relative; width: 100%; }
+  .faq__input {
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 52px 12px 14px;
+    border: 1px solid var(--color-border-field);
+    border-radius: var(--radius-sharp);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font: 400 var(--text-body-md) var(--font-sans);
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .faq__input::placeholder { color: var(--color-muted); opacity: 1; }
+  .faq__input::-webkit-search-cancel-button, .faq__input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+  .faq__input:hover { border-color: var(--color-ink); }
+  .faq__input:focus { outline: none; border: 2px solid var(--color-navy); padding: 11px 51px 11px 13px; }
+  .faq__clear {
+    position: absolute;
+    top: 50%;
+    right: 4px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    transform: translateY(-50%);
+    border: 0;
+    border-radius: var(--radius-sharp);
+    background: none;
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+  .faq__clear:hover { background: var(--color-page); }
+
+  .faq__count {
+    color: var(--color-muted);
+    font: 500 var(--text-mono-label) var(--font-mono);
+    letter-spacing: var(--tracking-mono-label);
+    text-transform: uppercase;
+  }
+  .faq__count:empty { display: none; }
+  .faq__count:not(:empty) { padding-bottom: 20px; }
+
+  .faq__item { border-top: 1px solid var(--color-neutral); }
+  .faq__q {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    min-height: 44px;
+    padding-block: var(--space-md);
+    color: var(--color-ink);
+    font: 700 var(--text-heading-xs) var(--font-sans);
+    list-style: none;
+    cursor: pointer;
+  }
+  .faq__q::-webkit-details-marker { display: none; }
+  /* Empty alt text after the slash: the marker is decoration, not part of the question's accessible name. */
+  .faq__q::after {
+    content: "+";
+    content: "+" / "";
+    flex: none;
+    color: var(--color-accent-text);
+    font: 700 var(--text-heading-sm) var(--font-sans);
+  }
+  .faq__item[open] > .faq__q { padding-bottom: var(--space-xs); }
+  .faq__item[open] > .faq__q::after { content: "\2212"; content: "\2212" / ""; }
+  .faq__q:hover .faq__qtext { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .faq__qtext--short { display: none; }
+  .faq__qtext:empty { display: none !important; }
+  /* No max-width: the frame runs the answer across the full 868px column (one line on desktop). */
+  .faq__a { padding-bottom: var(--space-md); color: var(--color-muted); font: 400 var(--text-body-md) var(--font-sans); }
+
+  /* No match (6:287 / 6:551). The frame's box is page-coloured inside a white card; here it sits on the page-coloured
+     section, so it is white with the same hairline. */
+  .faq__none {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding: var(--space-lg);
+    border: 1px solid var(--color-neutral);
+    border-radius: var(--radius-sharp);
+    background: var(--color-surface);
+  }
+  .faq__none-title { margin: 0; color: var(--color-ink); font: 700 var(--text-heading-sm) var(--font-sans); }
+  .faq__none-text { color: var(--color-muted); font: 400 var(--text-body-md) var(--font-sans); }
+  .faq__none-actions { display: flex; flex-direction: column; gap: var(--space-sm); }
+  .faq__none-actions :global(.btn) { width: 100%; }
+
+  @media (max-width: 767.98px) {
+    .faq__qtext--long { display: none; }
+    .faq__qtext--short { display: inline; }
+    /* A result without a short question shows its long one. */
+    .faq__qtext--long:has(+ .faq__qtext--short:empty) { display: inline; }
+  }
+  @media (min-width: 768px) {
+    .faq { padding-block: 80px; }
+    :global(html.js) .faq__lead--search { display: block; }
+    .faq__none-actions { flex-direction: row; flex-wrap: wrap; }
+    .faq__none-actions :global(.btn) { width: auto; }
+  }
+  /* Desktop (3:101): 380 intro column, 64 gap, list fills the rest. Intro children 16 apart.
+     Items 20 / 0, rows top-aligned. */
+  @media (min-width: 1024px) {
+    .faq__layout { flex-direction: row; align-items: flex-start; gap: var(--space-3xl); }
+    .faq__intro { flex: 0 0 380px; gap: var(--space-md); }
+    .faq__intro :global(.faq__heading) { gap: var(--space-md); }
+    .faq__list { flex: 1 1 0; min-width: 0; }
+    .faq__q { align-items: flex-start; padding-block: 20px; }
+    .faq__item[open] > .faq__q { padding-bottom: var(--space-xs); }
+    .faq__a { padding-bottom: 20px; }
+  }
+</style>

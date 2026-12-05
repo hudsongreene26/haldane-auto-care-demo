@@ -1,0 +1,6 @@
+# Copy to .dev.vars for local `wrangler dev` (git-ignored). Names only; never commit real values.
+TURNSTILE_SECRET_KEY=
+IP_HASH_SALT=
+# Optional: owner notification (wrangler dev only simulates sending). Without them notify_status is "skipped".
+NOTIFY_TO=
+NOTIFY_FROM=

@@ -1,0 +1,60 @@
+---
+// Reviews: three labeled SAMPLE cells on white (Figma desktop 21:93, 496 tall; phone 22:92, 950 tall).
+// Data from src/data/reviews.json via reviews.js, which fails the build if any entry lacks `sample: true`.
+// No names, stars or photos. Cells keep their own 1px border, as in the frames.
+import SectionHeading from "../SectionHeading.astro";
+import { reviews, reviewsCopy } from "../../data/reviews.js";
+---
+<section class="reviews" id="reviews" aria-labelledby="reviews-title">
+  <div class="container">
+    <SectionHeading eyebrow={reviewsCopy.eyebrow} title={reviewsCopy.title} note={reviewsCopy.note} id="reviews-title" />
+    <ul class="reviews__grid" role="list">
+      {reviews.map((r) => (
+        <li class="review">
+          <span class="review__tag">SAMPLE</span>
+          <figure class="review__body">
+            <blockquote class="review__quote"><p>{r.quote}</p></blockquote>
+            <figcaption class="review__who">{r.attribution}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* Phone (22:92): 48 padding, header-to-cells 24, card padding 28 inside the border, gap 20. */
+  .reviews { background: var(--color-surface); padding-block: var(--space-2xl); }
+  .reviews__grid { display: grid; grid-template-columns: 1fr; margin-top: var(--space-lg); }
+  .review {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 20px;
+    min-width: 0;
+    padding: 28px;
+    background: var(--color-page);
+    border: 1px solid var(--color-neutral);
+  }
+  .review__tag {
+    padding: 3px var(--space-xs);
+    border: 1px solid var(--color-accent-text);
+    border-radius: var(--radius-sharp);
+    color: var(--color-accent-text);
+    font: 500 var(--text-mono-label) var(--font-mono);
+    letter-spacing: var(--tracking-mono-label);
+  }
+  .review__body { display: flex; flex-direction: column; gap: 20px; }
+  .review__quote { margin: 0; color: var(--color-ink); font: 400 var(--text-body-lg) var(--font-sans); }
+  .review__who {
+    color: var(--color-muted);
+    font: 500 var(--text-mono-label) var(--font-mono);
+    letter-spacing: var(--tracking-mono-label);
+  }
+
+  @media (min-width: 768px) {
+    .reviews { padding-block: 80px; }
+    .reviews__grid { margin-top: 40px; }
+  }
+  /* Desktop (21:98): three equal cells. */
+  @media (min-width: 1024px) {
+    .reviews__grid { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>

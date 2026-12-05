@@ -1,0 +1,32 @@
+{
+  "name": "haldane-auto-care-site",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Haldane Auto Care (fictional) - NorthStar Digital Solutions portfolio demo P2",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/csp.mjs",
+    "preview": "astro preview",
+    "worker:dev": "npm run build && wrangler dev",
+    "check:sync": "node scripts/check-brief-sync.mjs",
+    "qa:capture": "node scripts/capture-qa.mjs",
+    "qa:hero": "node scripts/qa-hero.mjs",
+    "qa:sections": "node scripts/qa-sections.mjs",
+    "qa:all": "node scripts/qa-all.mjs",
+    "qa:sections-b": "node scripts/qa-sections-b.mjs",
+    "qa:motion": "node scripts/qa-motion.mjs",
+    "test:hours": "node scripts/test-hours.mjs",
+    "qa:api": "node scripts/qa-api.mjs",
+    "qa:form": "node scripts/qa-form.mjs",
+    "test:faq": "node scripts/test-faq-search.mjs",
+    "qa:faq": "node scripts/qa-faq.mjs",
+    "qa:polish": "node scripts/qa-polish.mjs",
+    "make:touch-icon": "node scripts/make-touch-icon.mjs",
+    "qa:seo": "node scripts/qa-seo.mjs"
+  },
+  "devDependencies": {
+    "astro": "^7.4.13",
+    "wrangler": "^4.169.1"
+  }
+}

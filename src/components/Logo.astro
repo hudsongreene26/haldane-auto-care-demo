@@ -1,0 +1,40 @@
+---
+// Logo: orange square mark (2px orange outline, inner orange square) + wordmark.
+// Desktop 2:42: 32px mark, "HALDANE" heading/xs over mono "AUTO CARE" in steel, gap 12.
+// Phone 4:57: 28px mark, "HALDANE" only, gap 10. Always on a navy ground.
+import { site } from "../data/site.js";
+---
+<span class="logo">
+  <span class="logo__mark" aria-hidden="true"><span></span></span>
+  <span class="logo__words">
+    <span class="logo__main">{site.wordmark.main}</span>
+    <span class="logo__sub">{site.wordmark.sub}</span>
+  </span>
+</span>
+
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 10px; }
+  .logo__mark {
+    position: relative;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--color-orange);
+    border-radius: var(--radius-sharp);
+  }
+  .logo__mark span { position: absolute; left: 7px; top: 7px; width: 10px; height: 10px; background: var(--color-orange); }
+  .logo__words { display: flex; flex-direction: column; white-space: nowrap; }
+  .logo__main { color: var(--color-on-navy); font: 700 var(--text-heading-xs) var(--font-sans); }
+  .logo__sub {
+    display: none;
+    color: var(--color-steel);
+    font: 500 var(--text-mono-label) var(--font-mono);
+    letter-spacing: var(--tracking-mono-label);
+  }
+  @media (min-width: 1024px) {
+    .logo { gap: var(--space-sm); }
+    .logo__mark { width: 32px; height: 32px; }
+    .logo__mark span { left: 8px; top: 8px; width: 12px; height: 12px; }
+    .logo__sub { display: block; }
+  }
+</style>

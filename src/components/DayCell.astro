@@ -1,0 +1,71 @@
+---
+// DayCell: Figma Day cell 4:811. 56x62, border 1, radius 2, mono weekday over a bold date.
+// Default: surface, neutral border, ink. Selected: navy fill, on-navy. Full: neutral fill, muted text, date struck through.
+// A native radio inside a label (the picker's day group); a Full day is disabled.
+// Size and weekday colour can be set by the parent with --day-w, --day-h, --day-weekday (the hero card uses
+// 52x60 on desktop, equal-width cells on phones, and a muted weekday in the default state, as in 2:92 / 4:96).
+interface Props {
+  weekday: string;   // "MON"
+  date: string;      // "30"
+  /** Accessible full date, e.g. "Monday, November 30". */
+  fullLabel: string;
+  name?: string;
+  value?: string;
+  checked?: boolean;
+  full?: boolean;
+  forceState?: "hover" | "focus";
+  [key: string]: any;
+}
+const { weekday, date, fullLabel, name = "day", value = fullLabel, checked = false, full = false, forceState, ...rest } = Astro.props;
+---
+<label class:list={["day", full && "day--full", forceState && `is-${forceState}`]} {...rest}>
+  <input class="day__input" type="radio" name={name} value={value} checked={checked} disabled={full} />
+  <span class="day__face" aria-hidden="true">
+    <span class="day__weekday" data-day-weekday>{weekday}</span>
+    <span class="day__date" data-day-date>{date}</span>
+  </span>
+  <span class="visually-hidden" data-day-label>{fullLabel}{full && " (full)"}</span>
+</label>
+
+<style>
+  .day {
+    position: relative;
+    display: inline-flex;
+    flex: var(--day-flex, none);
+    min-width: 0;
+    cursor: pointer;
+  }
+  .day__input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit; }
+  .day__face {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    width: var(--day-w, 56px);
+    height: var(--day-h, 62px);
+    border: 1px solid var(--color-neutral);
+    border-radius: var(--radius-sharp);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+  .day__weekday { color: var(--day-weekday, inherit); font: 500 var(--text-mono-label) var(--font-mono); letter-spacing: var(--tracking-mono-label); text-transform: uppercase; }
+  .day__date { font: 700 var(--text-heading-xs) var(--font-sans); font-variant-numeric: tabular-nums; }
+
+  .day:hover .day__face, .day.is-hover .day__face { border-color: var(--color-ink); }
+  .day__input:checked + .day__face { background: var(--color-navy); border-color: var(--color-navy); color: var(--color-on-navy); }
+  .day__input:checked + .day__face .day__weekday { color: inherit; }
+  .day__input:focus-visible + .day__face, .day.is-focus .day__face {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .day--full { cursor: not-allowed; }
+  .day--full .day__face, .day--full:hover .day__face {
+    background: var(--color-neutral);
+    border-color: var(--color-neutral);
+    color: var(--color-muted);
+  }
+  .day--full .day__date { text-decoration: line-through; }
+</style>

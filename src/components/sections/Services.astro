@@ -1,0 +1,101 @@
+---
+// Services: hairline cell grid (Figma desktop 3:39, 758 tall; phone 4:155, 1346 tall).
+// Six services from src/data/site.js. Each cell: number, 48px line icon (inline SVG, decorative), title,
+// description, SAMPLE estimate. Hover / focus-within corner mark added in Prompt 05 (APPROVED by the user 2026-11-30). Cells carry their own 1px border, as in the frames (3:45 ... 3:71).
+// Phone frame shows no estimate; the build keeps it on every width (Prompt 03 lists it per cell, sample label stays).
+import SectionHeading from "../SectionHeading.astro";
+import { services } from "../../data/site.js";
+import { servicesCopy } from "../../data/home.js";
+
+const icons = import.meta.glob("../../assets/icons/*.svg", { query: "?raw", import: "default", eager: true });
+const iconFor = (id: string) => {
+  const raw = icons[`../../assets/icons/${id}.svg`] as string | undefined;
+  if (!raw) throw new Error(`Missing icon src/assets/icons/${id}.svg`);
+  // Drop the provenance comment and mark the SVG decorative (the title sits next to it).
+  return raw.replace(/<!--[\s\S]*?-->\s*/, "").replace("<svg ", '<svg aria-hidden="true" focusable="false" class="svc__svg" ');
+};
+---
+<section class="services" id="services" aria-labelledby="services-title">
+  <div class="container">
+    <SectionHeading eyebrow={servicesCopy.eyebrow} title={servicesCopy.title} id="services-title" class="services__heading" />
+    <ul class="services__grid" role="list">
+      {services.map((s) => (
+        <li class="svc">
+          <div class="svc__top">
+            <span class="svc__num">{s.number}</span>
+            <span class="svc__icon" set:html={iconFor(s.id)} />
+          </div>
+          <h3 class="svc__title">{s.title}</h3>
+          <p class="svc__desc">
+            <span class="svc__desc-long">{s.description}</span>
+          </p>
+          <p class="svc__est">{s.estimate}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* Phone (4:155): 48 padding, eyebrow-heading gap 24, cells 20 inside the 1px border, gaps 8. */
+  .services { background: var(--color-page); padding-block: var(--space-2xl); }
+  .services :global(.services__heading) { gap: var(--space-lg); }
+  .services__grid { display: grid; grid-template-columns: 1fr; margin-top: var(--space-lg); }
+  .svc {
+    display: flex; flex-direction: column; gap: var(--space-xs);
+    min-width: 0;
+    padding: 20px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-neutral);
+  }
+  /* Corner mark (Prompt 05; named in the direction, APPROVED by the user 2026-11-30; its Figma frame is still to be drawn). A 16px orange corner tick
+     on the cell's top-right corner, over the cell border, shown on hover (pointer devices) and on focus-within.
+     Only opacity and transform change (150 ms); the cell's text and borders do not move. Decorative. */
+  .svc { position: relative; }
+  .svc::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    z-index: 1;
+    width: var(--space-md);
+    height: var(--space-md);
+    border-top: 2px solid var(--color-orange);
+    border-right: 2px solid var(--color-orange);
+    opacity: 0;
+    transform: translate(-4px, 4px);
+    transition: opacity 150ms ease-out, transform 150ms ease-out;
+    pointer-events: none;
+  }
+  @media (hover: hover) { .svc:hover::after { opacity: 1; transform: none; } }
+  .svc:focus-within::after { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .svc::after { transform: none; transition: none; } }
+  .svc__top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .svc__num {
+    color: var(--color-accent-text);
+    font: 500 var(--text-mono-label) var(--font-mono);
+    letter-spacing: var(--tracking-mono-label);
+    font-variant-numeric: tabular-nums;
+  }
+  .svc__icon { display: block; width: 48px; height: 48px; flex: none; color: var(--color-navy); }
+  .svc__icon :global(.svc__svg) { width: 48px; height: 48px; }
+  .svc__title { color: var(--color-ink); font: 700 var(--text-heading-sm) var(--font-sans); }
+  .svc__desc { color: var(--color-muted); font: 400 var(--text-body-md) var(--font-sans); }
+  .svc__est {
+    color: var(--color-navy);
+    font: 500 var(--text-mono-label) var(--font-mono);
+    letter-spacing: var(--tracking-mono-label);
+  }
+
+  /* Tablet: two columns (no frame at 768; same cell styling as desktop). */
+  @media (min-width: 768px) {
+    .services { padding-block: 80px; }
+    .services :global(.services__heading) { gap: var(--space-sm); }
+    .services__grid { grid-template-columns: repeat(2, 1fr); margin-top: 40px; }
+    .svc { gap: var(--space-sm); padding: 28px; }
+  }
+  /* Desktop (3:43): three columns of 437px cells. */
+  @media (min-width: 1024px) {
+    .services__grid { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>

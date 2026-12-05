@@ -1,0 +1,24 @@
+---
+// 404 (served by Workers static assets via not_found_handling: "404-page").
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/Button.astro";
+import { site } from "../data/site.js";
+---
+<BaseLayout title={`Page not found | ${site.name} (demo)`} description="This page does not exist on the Haldane Auto Care demo site. Go back to the home page or call the sample number.">
+  <section class="nf container">
+    <p class="t-mono-label nf__eyebrow">ERROR 404 · SHEET NOT FOUND</p>
+    <h1 class="t-display-md">That page is not here.</h1>
+    <p class="nf__lead">Go back to the home page, or call {site.phone.display} and a person will help.</p>
+    <div class="nf__actions">
+      <Button href="/">Back to home</Button>
+      <Button href={site.phone.href} variant="outline">Call {site.phone.display}</Button>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf { display: flex; flex-direction: column; gap: var(--space-md); padding-block: var(--space-4xl); }
+  .nf__eyebrow { color: var(--color-accent-text); }
+  .nf__lead { color: var(--color-muted); max-width: 60ch; }
+  .nf__actions { display: flex; flex-wrap: wrap; gap: var(--space-md); margin-top: var(--space-xs); }
+</style>

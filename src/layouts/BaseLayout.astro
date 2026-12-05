@@ -1,0 +1,77 @@
+---
+// Shared layout: every page gets noindex, self-hosted fonts, skip link, header, footer and the phone call bar.
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import StickyCallBar from "../components/StickyCallBar.astro";
+import { site } from "../data/site.js";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Show header, footer and call bar (false for the developer scaffold-check page). */
+  chrome?: boolean;
+  /** Home: transparent header over the hero's blueprint ground (the Hero pulls itself up under the header). */
+  blueprint?: boolean;
+}
+const {
+  title = site.name,
+  description = `${site.name} is a fictional independent auto repair shop used as a portfolio demo.`,
+  chrome = true,
+  blueprint = false,
+} = Astro.props;
+---
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {/* Open Graph / Twitter text tags (Prompt 10): no image, no canonical, no URL (demo; a live site adds them). */}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={`${site.name} (fictional demo)`} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="theme-color" content="#12294A" />
+    {/* Favicon (Prompt 09): our own linework, an orange square with the hero's crosshair. The 180px touch-icon PNG
+        is rendered from the SVG by scripts/make-touch-icon.mjs. theme-color is the navy token (#12294A). */}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="preload" href="/fonts/manrope-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>document.documentElement.classList.replace("no-js", "js");</script>
+    {/* Motion opt-in (Prompt 05). The HTML is always the final, fully drawn state; the "motion" class (set only here,
+        only when the visitor allows motion and the browser has what the effects need) is what turns on the draw-in,
+        the count-up and the rail fill. Safety net: 3 s after this runs, "motion-done" cancels any hero animation
+        that is still pending, so nothing can stay hidden. */}
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        try {
+          if (window.matchMedia && matchMedia("(prefers-reduced-motion: no-preference)").matches &&
+              window.CSS && CSS.supports("clip-path", "inset(0 0 0 0)") && "IntersectionObserver" in window &&
+              typeof document.getAnimations === "function") {
+            d.classList.add("motion");
+            setTimeout(function () { if (!window.__qaNoFailsafe) d.classList.add("motion-done"); }, 3000);
+          }
+        } catch (e) { d.classList.remove("motion"); }
+      })();
+    </script>
+    <slot name="head" />
+  </head>
+  <body class:list={[chrome && "has-callbar"]}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    {chrome && <Header onBlueprint={blueprint} />}
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    {chrome && <Footer />}
+    {chrome && <StickyCallBar />}
+  </body>
+</html>

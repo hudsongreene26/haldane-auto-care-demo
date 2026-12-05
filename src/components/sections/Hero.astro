@@ -1,0 +1,169 @@
+---
+// Hero: blueprint hero (desktop 2:3, 1440 x 1111; phone 4:19, 390 x 1170) with the draw-in of storyboard 4:258
+// (Prompt 05): CSS animations only, switched on by the "motion" class on <html> (BaseLayout). The markup and the
+// base styles are the final state; each animation starts from its hidden state through fill-mode "backwards". The section pulls itself up under the transparent header (--header-h) so the navy
+// ground and grid run behind the nav. The ground ends part-way down the work-order card: 170px into it on desktop
+// (navy 860, card top 690), 268px on phones (navy 808, card top 540) where the grid stops 48px earlier (760).
+import CarSchematic from "../CarSchematic.astro";
+import MonoDots from "../MonoDots.astro";
+import WorkOrderCard from "./WorkOrderCard.astro";
+import { hero } from "../../data/home.js";
+
+// Phones show the shorter eyebrow of 4:65 ("HALDANE AUTO CARE · DEMO SITE"): the area segment is hidden below 768px.
+const [brand, area, tag] = hero.eyebrow.split(" · ");
+---
+<section class="hero" id="hero" aria-labelledby="hero-title">
+  <div class="hero__inner container">
+    <p class="hero__eyebrow">
+      {brand}<span class="hero__eyebrow-area"><span class="hero__dot"> · </span>{area}</span><span class="hero__dot"> · </span>{tag}
+    </p>
+    <h1 class="hero__title" id="hero-title">
+      {hero.headline.map((line) => <span class="hero__line">{line} </span>)}
+    </h1>
+    <p class="hero__sub">{hero.subcopy}</p>
+
+    <div class="hero__drawing">
+      <CarSchematic caption={false} class="hero__car" />
+      <p class="hero__dims">
+        <span class="hero__dim hero__dim--left">{hero.dimensions.left}</span>
+        <span class="hero__dim hero__dim--right"><MonoDots text={hero.dimensions.right} /></span>
+      </p>
+    </div>
+  </div>
+
+  <div class="hero__cardband">
+    <div class="container"><WorkOrderCard /></div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    --navy-into-card: 268px;
+    --grid-into-card: 220px;
+    --grid: 40px;
+    position: relative;
+    margin-top: calc(-1 * var(--header-h));
+    padding-top: calc(var(--header-h) + 28px);          /* eyebrow 28px under the nav (4:65) */
+    padding-bottom: var(--space-xl);                    /* 32 under the card (1170 - 1138) */
+    background-color: var(--color-navy);
+    color: var(--color-on-navy);
+    text-align: center;
+  }
+  /* Blueprint grid on its own layer so it can fade in (same pixels as the former background-image on .hero). */
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, var(--color-grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--color-grid-line) 1px, transparent 1px);
+    background-size: var(--grid) var(--grid);
+    background-position: 0 0;
+    pointer-events: none;
+  }
+
+  .hero__inner { position: relative; display: flex; flex-direction: column; align-items: center; }
+  /* Navy halo (2px, no blur) around small text on the grid: a grid line (#1F3A63) never touches a glyph, so small
+     text is always read against navy (orange 4.8:1, steel 5.6:1). Without it a line behind the text drops
+     orange to 3.8:1 and steel to 4.4:1. Not in Figma (static frames); invisible except where a line crosses text. */
+  .hero__eyebrow, .hero__sub, .hero__dims {
+    --n: var(--color-navy);
+    text-shadow:
+      1px 0 0 var(--n), -1px 0 0 var(--n), 0 1px 0 var(--n), 0 -1px 0 var(--n),
+      1px 1px 0 var(--n), -1px -1px 0 var(--n), 1px -1px 0 var(--n), -1px 1px 0 var(--n),
+      2px 0 0 var(--n), -2px 0 0 var(--n), 0 2px 0 var(--n), 0 -2px 0 var(--n),
+      2px 1px 0 var(--n), -2px -1px 0 var(--n), 1px 2px 0 var(--n), -1px -2px 0 var(--n),
+      2px -1px 0 var(--n), -2px 1px 0 var(--n), 1px -2px 0 var(--n), -1px 2px 0 var(--n);
+  }
+  .hero__eyebrow {
+    color: var(--color-orange);                         /* 4.8:1 on navy; see the contrast report */
+    font: 500 var(--text-mono-label) var(--font-mono);
+    letter-spacing: var(--tracking-mono-label);
+    text-transform: uppercase;
+  }
+  .hero__title {
+    max-width: 980px;
+    margin-top: var(--space-sm);
+    color: var(--color-on-navy);
+    font: 800 var(--text-display-md) var(--font-sans);
+    letter-spacing: var(--tracking-display-md);
+  }
+  .hero__eyebrow-area { display: none; }
+  @media (min-width: 768px) { .hero__dot { margin-inline: 1ch; } }   /* double spaces around "·" as in 2:55 */
+  .hero__line { display: block; text-wrap: balance; }
+  .hero__sub {
+    max-width: 330px;
+    margin-top: 20px;
+    color: var(--color-steel);
+    font: 400 var(--text-body-md) var(--font-sans);
+  }
+
+  .hero__drawing { position: relative; width: 100%; max-width: 760px; margin-top: 30px; }
+  .hero__drawing :global(.hero__car svg) { width: 100%; height: auto; }
+  .hero__dims {
+    display: flex;
+    justify-content: center;
+    margin-top: 5px;
+    color: var(--color-steel);
+    font: 500 var(--text-mono-label) var(--font-mono);
+    letter-spacing: var(--tracking-mono-label);
+    white-space: nowrap;
+  }
+  .hero__dim--left { display: none; }
+
+  .hero__cardband { position: relative; margin-top: 30px; }
+  /* Ground ends inside the card: plain navy band where the phone grid has already stopped, page colour below. */
+  .hero__cardband::before,
+  .hero__cardband::after { content: ""; position: absolute; left: 0; right: 0; }
+  .hero__cardband::before { top: var(--grid-into-card); height: calc(var(--navy-into-card) - var(--grid-into-card)); background: var(--color-navy); }
+  .hero__cardband::after { top: var(--navy-into-card); bottom: calc(-1 * var(--space-xl)); background: var(--color-page); }
+
+  /* Tablet */
+  @media (min-width: 768px) {
+    .hero { --grid: 80px; --navy-into-card: 170px; --grid-into-card: 170px; padding-top: calc(var(--header-h) + 40px); padding-bottom: 60px; }
+    .hero::before { background-position: center 0; }
+    .hero__title { margin-top: 20px; font: 800 var(--text-display-lg) var(--font-sans); letter-spacing: var(--tracking-display-lg); }
+    .hero__eyebrow-area { display: inline; }
+    .hero__sub { max-width: 640px; margin-top: var(--space-md); font: 400 var(--text-body-lg) var(--font-sans); }
+    .hero__drawing { margin-top: var(--space-xl); }
+    .hero__dims { justify-content: space-between; padding-inline: 10.5%; }
+    .hero__dim--left { display: inline; }
+    .hero__cardband { margin-top: 17px; }
+    .hero__cardband::after { bottom: -60px; }
+  }
+
+  /* Desktop 1440 (2:3): H1 display/xl; dimension labels at x 420 and 980 (schematic at 340, 760 wide). */
+  @media (min-width: 1100px) {
+    .hero__title { font: 800 var(--text-display-xl) var(--font-sans); letter-spacing: var(--tracking-display-xl); }
+    .hero__dims { position: relative; display: block; height: 16px; padding: 0; }
+    .hero__dim { position: absolute; top: 0; }
+    .hero__dim--left { left: 80px; }
+    .hero__dim--right { left: 640px; }
+  }
+
+  /* ---- Blueprint draw-in (storyboard 4:258, about 1.6 s, once on load) ----
+     0.0 s grid fades in; 0.4 s eyebrow, headline and subcopy rise 12px (desktop and tablet: and fade in; phone: rise
+     only, the text is never faded); 0.9 s the car wipes in left to right, dimension labels fade in; 1.4 s the
+     work-order card rises 24px and fades in. Only opacity, transform and clip-path. "motion-done" (3 s safety net)
+     and the absence of "motion" (JS off, reduced motion) leave the final state. */
+  :global(html.motion:not(.motion-done)) .hero::before { animation: hdi-fade 400ms ease-out backwards; }
+  :global(html.motion:not(.motion-done)) .hero__eyebrow,
+  :global(html.motion:not(.motion-done)) .hero__title,
+  :global(html.motion:not(.motion-done)) .hero__sub { animation: hdi-rise 500ms cubic-bezier(0.2, 0.7, 0.2, 1) 400ms backwards; }
+  :global(html.motion:not(.motion-done)) .hero__drawing :global(.hero__car) { animation: hdi-wipe 500ms cubic-bezier(0.4, 0, 0.2, 1) 900ms backwards; }
+  :global(html.motion:not(.motion-done)) .hero__dims { animation: hdi-fade 400ms ease-out 900ms backwards; }
+  :global(html.motion:not(.motion-done)) .hero__cardband :global(.wo) { animation: hdi-card 400ms cubic-bezier(0.2, 0.7, 0.2, 1) 1400ms backwards; }
+  @media (min-width: 768px) {
+    :global(html.motion:not(.motion-done)) .hero__eyebrow,
+    :global(html.motion:not(.motion-done)) .hero__title,
+    :global(html.motion:not(.motion-done)) .hero__sub { animation-name: hdi-rise-fade; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero::before, .hero__eyebrow, .hero__title, .hero__sub, .hero__drawing :global(.hero__car), .hero__dims, .hero__cardband :global(.wo) { animation: none !important; }
+  }
+  @keyframes hdi-fade { from { opacity: 0; } }
+  @keyframes hdi-rise { from { transform: translateY(12px); } }
+  @keyframes hdi-rise-fade { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes hdi-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes hdi-card { from { opacity: 0; transform: translateY(24px); } }
+</style>

@@ -1,0 +1,84 @@
+---
+// How it works: numbered rail on navy (Figma desktop 3:76, 448 tall; phone 4:183, 770 tall).
+// Each step: 2px orange top rule, mono/stat numeral, heading/sm title, steel body. Phone puts the numeral and the
+// title on one row (4:188). Rail fill (Prompt 05): with "motion" on <html>, a script arms the section (rules drawn at
+// scaleX 0) and fills the four rules once, in reading order, when 30% of the section is in view: left to right
+// across the row on desktop, top to bottom down the stack on phones. The step text is never hidden.
+import SectionHeading from "../SectionHeading.astro";
+import { process } from "../../data/home.js";
+---
+<section class="process on-dark" id="how-it-works" aria-labelledby="how-it-works-title">
+  <div class="container">
+    <SectionHeading eyebrow={process.eyebrow} title={process.title} tone="dark" id="how-it-works-title" class="process__heading" />
+    <ol class="process__steps" role="list">
+      {process.steps.map((s, i) => (
+        <li class="step" style={`--i: ${i}`}>
+          <p class="step__head">
+            <span class="step__num">{s.number}</span>
+            <span class="step__title">{s.title}</span>
+          </p>
+          <p class="step__text">{s.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+<script is:inline>
+  (function () {
+    if (!document.documentElement.classList.contains("motion")) return;
+    var s = document.getElementById("how-it-works");
+    try {
+      var io = new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting) return;
+        io.disconnect();
+        s.classList.add("is-filled");
+      }, { threshold: 0.3 });
+      io.observe(s);
+      s.classList.add("is-armed");
+    } catch (e) { s.classList.remove("is-armed"); }
+  })();
+</script>
+
+<style>
+  /* Phone (4:183): 48 padding, every gap 24; step = rule, 6, numeral + title row, 6, text. */
+  .process { background: var(--color-navy); padding-block: var(--space-2xl); }
+  .process :global(.process__heading) { gap: var(--space-lg); }
+  .process__steps { display: grid; gap: var(--space-lg); margin-top: var(--space-lg); }
+  /* The 2px orange rule is a pseudo-element over 2px of padding (same box as the former border-top) so it can scale. */
+  .step { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding-top: 2px; }
+  .step::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--color-orange);
+    transform-origin: left center;
+  }
+  .process.is-armed .step::before { transform: scaleX(0); }
+  .process.is-armed.is-filled .step::before {
+    transform: none;
+    transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1) calc(var(--i) * 300ms);
+  }
+  @media (prefers-reduced-motion: reduce) { .process .step::before { transform: none; transition: none; } }
+  .step__head { display: flex; align-items: center; gap: var(--space-sm); margin-top: 6px; color: var(--color-on-navy); }
+  .step__num {
+    font: 500 var(--text-mono-stat) var(--font-mono);
+    letter-spacing: var(--tracking-mono-stat);
+    font-variant-numeric: tabular-nums;
+  }
+  .step__title { font: 700 var(--text-heading-sm) var(--font-sans); }
+  .step__text { color: var(--color-steel); font: 400 var(--text-body-md) var(--font-sans); }
+
+  /* Tablet: two by two with desktop spacing (no frame at 768). */
+  @media (min-width: 768px) {
+    .process { padding-block: 80px; }
+    .process :global(.process__heading) { gap: var(--space-sm); }
+    .process__steps { grid-template-columns: repeat(2, 1fr); gap: 40px var(--space-xl); margin-top: 40px; }
+    .step { gap: var(--space-sm); }
+    .step__head { flex-direction: column; align-items: flex-start; gap: var(--space-sm); margin-top: var(--space-sm); }
+  }
+  /* Desktop (3:80): four columns, gap 32. */
+  @media (min-width: 1024px) {
+    .process__steps { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>

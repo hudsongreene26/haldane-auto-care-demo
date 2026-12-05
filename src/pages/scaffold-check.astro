@@ -1,0 +1,300 @@
+---
+// /scaffold-check: DEVELOPER page (noindex like every page). Color tokens, type scale, contrast of the pairs the
+// components use, every component in every state, and the car schematic. Not a customer page.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/Button.astro";
+import Chip from "../components/Chip.astro";
+import DayCell from "../components/DayCell.astro";
+import Field from "../components/Field.astro";
+import Textarea from "../components/Textarea.astro";
+import Checkbox from "../components/Checkbox.astro";
+import Alert from "../components/Alert.astro";
+import SectionHeading from "../components/SectionHeading.astro";
+import DemoBanner from "../components/DemoBanner.astro";
+import StatusLine from "../components/StatusLine.astro";
+import CarSchematic from "../components/CarSchematic.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import StickyCallBar from "../components/StickyCallBar.astro";
+import { pairs, evaluate } from "../lib/contrast.js";
+import { siteConfig } from "../../site.config.js";
+
+const colors = [
+  ["page", "#F4F7FA", "Page ground"], ["surface", "#FFFFFF", "Cards, fields"], ["ink", "#0E1B2C", "Text on light"],
+  ["navy", "#12294A", "Hero, dark bands"], ["deep-ink", "#0A1424", "Top bar, footer"], ["orange", "#E07A1F", "Accent fill only"],
+  ["accent-text", "#A8500A", "Small accent text on light"], ["neutral", "#D5DEE8", "Hairlines, info"],
+  ["muted", "#4A5B70", "Secondary text"], ["steel", "#8FA3BA", "Secondary text on navy only"],
+  ["on-navy", "#F4F7FA", "Text on navy"], ["border-field", "#72869E", "Field outline"],
+  ["grid-line", "#1F3A63", "Blueprint grid (decorative)"], ["success", "#1E7A4D", ""], ["success-bg", "#E3F3EA", ""],
+  ["error", "#B3261E", ""], ["error-bg", "#FBEAE8", ""],
+];
+const darkSwatch = new Set(["ink", "navy", "deep-ink", "accent-text", "muted", "border-field", "grid-line", "success", "error"]);
+
+const typeScale = [
+  ["display/xl", "t-display-xl", "72/76 Manrope 800, -2%", "Repairs, shown."],
+  ["display/lg", "t-display-lg", "56/60 Manrope 800, -1.5%", "Repairs, shown."],
+  ["display/md", "t-display-md", "40/46 Manrope 800, -1%", "What we work on"],
+  ["heading/sm", "t-heading-sm", "24/32 Manrope 700", "Check-engine diagnostics"],
+  ["heading/xs", "t-heading-xs", "18/26 Manrope 700", "Do you do brake work the same day?"],
+  ["body/lg", "t-body-lg", "18/28 Manrope 400", "We write the work order before we touch the car."],
+  ["body/md", "t-body-md", "16/26 Manrope 400", "Pads, rotors, noises and soft pedals looked at the same day."],
+  ["body/sm", "t-body-sm", "14/22 Manrope 400", "Helper text appears here."],
+  ["label/button", "t-label-button", "16/20 Manrope 700", "Book an appointment"],
+  ["label/field", "t-label-field", "14/20 Manrope 600", "Name"],
+  ["mono/label", "t-mono-label", "12/16 Plex Mono 500, +8%, uppercase", "Work order Nº 0001 · new request"],
+  ["mono/body", "t-mono-body", "14/22 Plex Mono 400", "EST. 1-2 HR (SAMPLE)"],
+  ["mono/stat", "t-mono-stat", "48/52 Plex Mono 500, tabular", "0123456789"],
+];
+
+const results = pairs.map(evaluate);
+const failing = results.filter((r) => !r.pass);
+const variants = ["primary", "secondary", "outline"] as const;
+const slots = siteConfig.appointment.slots;
+---
+<BaseLayout title="Scaffold check | Haldane Auto Care" chrome={false}>
+  <div class="sc container">
+    <header class="sc__intro">
+      <p class="t-mono-label sc__eyebrow">Developer page · noindex · not for customers</p>
+      <h1 class="t-display-md">Scaffold check</h1>
+      <p class="sc__lead">Tokens from the Figma variables (file 2YnwVwYNIhGKWkPGRJ8lsi) and every component in every state.
+        Hover and focus are forced with a class so they show in a screenshot. Figma node ids are in the captions.</p>
+      <DemoBanner />
+    </header>
+
+    <section class="sc__block" aria-labelledby="h-colors">
+      <h2 class="t-heading-sm" id="h-colors">Color tokens (17)</h2>
+      <ul class="swatches" role="list">
+        {colors.map(([name, hex, note]) => (
+          <li class="swatch">
+            <span class:list={["swatch__chip", darkSwatch.has(name) && "swatch__chip--dark"]} style={`background:var(--color-${name})`}>{hex}</span>
+            <code>--color-{name}</code>
+            {note && <span class="swatch__note">{note}</span>}
+          </li>
+        ))}
+      </ul>
+      <p class="sc__small">Spacing 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 · 96 · 128. Radius sharp 2 · card 4 · pill 999.</p>
+      <div class="spacing" aria-hidden="true">
+        {["2xs", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl"].map((s) => (
+          <span class="spacing__bar" style={`width:var(--space-${s})`}><span>{s}</span></span>
+        ))}
+      </div>
+    </section>
+
+    <section class="sc__block" aria-labelledby="h-type">
+      <h2 class="t-heading-sm" id="h-type">Type scale (Figma text styles)</h2>
+      <dl class="type">
+        {typeScale.map(([name, cls, spec, sample]) => (
+          <div class="type__row">
+            <dt><code>{name}</code><span>{spec}</span></dt>
+            <dd class={cls}>{sample}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="sc__block" aria-labelledby="h-contrast">
+      <h2 class="t-heading-sm" id="h-contrast">Contrast of the pairs the components use</h2>
+      <p class="sc__small">Text needs 4.5:1, non-text UI 3:1, decorative none. {failing.length === 0 ? "All required pairs pass." : `${failing.length} pair(s) below their requirement.`}</p>
+      <div class="table-wrap">
+        <table class="contrast">
+          <thead><tr><th scope="col">Sample</th><th scope="col">Pair</th><th scope="col">Ratio</th><th scope="col">Need</th><th scope="col">Where</th></tr></thead>
+          <tbody>
+            {results.map((r) => (
+              <tr class:list={[!r.pass && "is-fail"]}>
+                <td><span class="contrast__sample" style={`color:${r.fgHex};background:${r.bgHex}`}>Aa</span></td>
+                <td><code>{r.fg} / {r.bg}</code></td>
+                <td>{r.ratio.toFixed(2)}:1</td>
+                <td>{r.need ? `${r.need}:1 ${r.pass ? "pass" : "FAIL"}` : "decorative"}</td>
+                <td>{r.where}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="sc__block" aria-labelledby="h-buttons">
+      <h2 class="t-heading-sm" id="h-buttons">Button (1:65)</h2>
+      {variants.map((v) => (
+        <div class="row">
+          <span class="row__label">{v}</span>
+          <Button variant={v}>Book an appointment</Button>
+          <Button variant={v} forceState="hover">Hover</Button>
+          <Button variant={v} forceState="focus">Focus</Button>
+          <Button variant={v} disabled>Disabled</Button>
+          <Button variant={v} size="small">Small</Button>
+        </div>
+      ))}
+      <div class="row panel-navy on-dark">
+        <span class="row__label row__label--dark">ghost-on-dark</span>
+        <Button variant="ghost-on-dark">Book an appointment</Button>
+        <Button variant="ghost-on-dark" forceState="hover">Hover</Button>
+        <Button variant="ghost-on-dark" forceState="focus">Focus</Button>
+        <Button variant="ghost-on-dark" disabled>Disabled</Button>
+        <Button variant="ghost-on-dark" size="small">Small</Button>
+      </div>
+      <div class="row panel-orange">
+        <span class="row__label">on CTA band</span>
+        <Button variant="secondary">Request an appointment</Button>
+        <Button variant="outline">Call (507) 555-0177</Button>
+      </div>
+    </section>
+
+    <section class="sc__block" aria-labelledby="h-chips">
+      <h2 class="t-heading-sm" id="h-chips">Chip (1:86) and Day cell (4:811)</h2>
+      <fieldset class="row">
+        <legend class="row__label">Concern (radio)</legend>
+        <Chip name="demo-concern" label="Oil change" />
+        <Chip name="demo-concern" label="Brakes" checked />
+        <Chip name="demo-concern" label="Tires" forceState="hover" />
+        <Chip name="demo-concern" label="Check-engine light" forceState="focus" />
+        <Chip name="demo-concern" label="Inspection" disabled />
+      </fieldset>
+      <fieldset class="row">
+        <legend class="row__label">Time (unavailable = taken, 5:119)</legend>
+        {slots.map((s, i) => <Chip name="demo-time" label={s.label} value={s.value} checked={i === 1} unavailable={i === 3} />)}
+      </fieldset>
+      <div class="row">
+        <span class="row__label">Toggle button</span>
+        <Chip kind="button" label="Something else" />
+        <Chip kind="button" label="Something else" checked />
+      </div>
+      <fieldset class="row">
+        <legend class="row__label">Day</legend>
+        <DayCell name="demo-day" weekday="MON" date="30" fullLabel="Monday, November 30" />
+        <DayCell name="demo-day" weekday="TUE" date="1" fullLabel="Tuesday, December 1" checked />
+        <DayCell name="demo-day" weekday="WED" date="2" fullLabel="Wednesday, December 2" full />
+        <DayCell name="demo-day" weekday="THU" date="3" fullLabel="Thursday, December 3" forceState="hover" />
+        <DayCell name="demo-day" weekday="FRI" date="4" fullLabel="Friday, December 4" forceState="focus" />
+      </fieldset>
+      <p class="sc__small">Order: default, selected, full, hover, focus.</p>
+    </section>
+
+    <section class="sc__block" aria-labelledby="h-fields">
+      <h2 class="t-heading-sm" id="h-fields">Field (1:81), Textarea (4:801), Checkbox (4:790)</h2>
+      <div class="grid3">
+        <Field id="f-default" label="Name" placeholder="Your name" hint="Helper text appears here." />
+        <Field id="f-focus" label="Name" value="Alex Johnson" hint="Helper text appears here." forceState="focus" />
+        <Field id="f-error" label="Name" value="Alex Johnson" error="Enter your name so we know who to call." />
+        <Field id="f-hover" label="Phone" type="tel" placeholder="(507) 555-0100" forceState="hover" hint="Hover" />
+        <Field id="f-optional" label="Email" type="email" optional placeholder="you@example.com" />
+        <Field id="f-disabled" label="Vehicle" value="2016 sample sedan" disabled hint="Disabled" />
+        <Textarea id="t-default" label="Anything we should know?" optional placeholder="Noise when braking, started last week" maxlength={500} counter />
+        <Textarea id="t-focus" label="Anything we should know?" optional value="Noise when braking" maxlength={500} counter forceState="focus" />
+        <Textarea id="t-error" label="Anything we should know?" optional value="Too long, keep it under 500 characters." error="Shorten your note to continue." />
+      </div>
+      <div class="grid3">
+        <Checkbox id="c-unchecked" label="I agree that Haldane Auto Care may contact me about this request." />
+        <Checkbox id="c-checked" label="I agree that Haldane Auto Care may contact me about this request." checked />
+        <Checkbox id="c-error" label="I agree that Haldane Auto Care may contact me about this request." error="Tick the box so we can contact you." />
+        <Checkbox id="c-focus" label="Focus" forceState="focus" />
+        <Checkbox id="c-hover" label="Hover" forceState="hover" />
+        <Checkbox id="c-disabled" label="Disabled" disabled />
+      </div>
+    </section>
+
+    <section class="sc__block" aria-labelledby="h-alerts">
+      <h2 class="t-heading-sm" id="h-alerts">Alert (4:779) and demo banner</h2>
+      <div class="stack">
+        <Alert kind="error" role="none">Something needs fixing before we can send this.</Alert>
+        <Alert kind="success" role="none">Request received.</Alert>
+        <Alert kind="info" role="none">Demo mode: nothing is actually sent or booked.</Alert>
+        <DemoBanner />
+      </div>
+    </section>
+
+    <section class="sc__block" aria-labelledby="h-headings">
+      <h2 class="t-heading-sm" id="h-headings">SectionHeading (3:40)</h2>
+      <SectionHeading eyebrow="Services" title="What we work on" level={3} />
+      <SectionHeading eyebrow="Reviews (samples)" title="What customers say" level={3}
+        note="Sample reviews for illustration. A live site shows approved, real reviews only." />
+      <div class="panel-navy on-dark">
+        <SectionHeading eyebrow="How it works" title="Four steps, no surprises" level={3} tone="dark" />
+      </div>
+    </section>
+
+    <section class="sc__block" aria-labelledby="h-status">
+      <h2 class="t-heading-sm" id="h-status">StatusLine (2:37 / 4:53)</h2>
+      <div class="panel-deep stack">
+        <StatusLine />
+        <StatusLine preview="open" />
+        <StatusLine preview="closed" />
+      </div>
+      <p class="sc__small">Static (the HTML and JS-off line; the first one goes live with JS), then the open and closed states from getStatus() in src/lib/hours.js for fixed sample times.</p>
+    </section>
+
+    <section class="sc__block" aria-labelledby="h-car">
+      <h2 class="t-heading-sm" id="h-car">CarSchematic (2:58 / 4:68)</h2>
+      <div class="panel-navy"><CarSchematic /></div>
+    </section>
+  </div>
+
+  <section class="sc__chrome" aria-labelledby="h-chrome">
+    <div class="container"><h2 class="t-heading-sm" id="h-chrome">Header (2:36 + 2:41 / 4:52 + 4:56), Footer (3:134 / 4:239), StickyCallBar (4:253)</h2></div>
+    <Header />
+    <div class="sc__spacer container"><p class="sc__small">Footer title block:</p></div>
+    <Footer />
+    <div class="sc__spacer container"><p class="sc__small">Sticky call bar (phones; shown in place here at every width):</p></div>
+    <div class="callbar-demo"><StickyCallBar /></div>
+  </section>
+</BaseLayout>
+
+<style>
+  .sc { display: flex; flex-direction: column; gap: var(--space-3xl); padding-block: var(--space-2xl); }
+  .sc__intro { display: flex; flex-direction: column; gap: var(--space-sm); max-width: 760px; }
+  .sc__eyebrow { color: var(--color-accent-text); }
+  .sc__lead { color: var(--color-muted); }
+  .sc__block { display: flex; flex-direction: column; gap: var(--space-lg); }
+  .sc__block > h2 { padding-bottom: var(--space-xs); border-bottom: 1px solid var(--color-neutral); }
+  .sc__small { color: var(--color-muted); font: 400 var(--text-body-sm) var(--font-sans); }
+  code { font: 400 var(--text-mono-body) var(--font-mono); font-size: 13px; }
+
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-md); margin: 0; }
+  .swatch { display: flex; flex-direction: column; gap: 4px; }
+  .swatch__chip {
+    display: flex; align-items: flex-end; height: 64px; padding: var(--space-xs);
+    border: 1px solid var(--color-neutral); border-radius: var(--radius-sharp);
+    font: 500 var(--text-mono-label) var(--font-mono); color: var(--color-ink);
+  }
+  .swatch__chip--dark { color: var(--color-on-navy); border-color: transparent; }
+  .swatch__note { color: var(--color-muted); font: 400 var(--text-body-sm) var(--font-sans); }
+  .spacing { display: flex; flex-direction: column; gap: 4px; }
+  .spacing__bar { display: block; height: 12px; background: var(--color-orange); position: relative; }
+  .spacing__bar span { position: absolute; left: calc(100% + 8px); top: -3px; font: 500 11px/16px var(--font-mono); color: var(--color-muted); }
+
+  .type { display: flex; flex-direction: column; margin: 0; }
+  .type__row { display: grid; gap: var(--space-xs); padding-block: var(--space-md); border-bottom: 1px solid var(--color-neutral); }
+  .type__row dt { display: flex; flex-wrap: wrap; gap: var(--space-sm); color: var(--color-muted); font: 400 var(--text-body-sm) var(--font-sans); }
+  .type__row dt code { color: var(--color-ink); }
+  .type__row dd { margin: 0; overflow-wrap: anywhere; }
+  @media (min-width: 1024px) { .type__row { grid-template-columns: 300px 1fr; align-items: baseline; } }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--color-neutral); background: var(--color-surface); }
+  .contrast { width: 100%; border-collapse: collapse; font: 400 var(--text-body-sm) var(--font-sans); }
+  .contrast th, .contrast td { padding: 8px 12px; border-bottom: 1px solid var(--color-neutral); text-align: left; vertical-align: middle; }
+  .contrast th { font: 500 var(--text-mono-label) var(--font-mono); letter-spacing: var(--tracking-mono-label); text-transform: uppercase; }
+  .contrast td:nth-child(3) { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .contrast td:nth-child(4) { white-space: nowrap; }
+  .contrast td:nth-child(5) { min-width: 260px; }
+  .contrast__sample { display: inline-grid; place-items: center; width: 44px; height: 32px; font-weight: 700; border: 1px solid var(--color-neutral); }
+  .contrast .is-fail td { background: var(--color-error-bg); }
+
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); margin: 0; padding: 0; border: 0; min-width: 0; }
+  fieldset.row { padding: 0; }
+  .row__label { flex: 0 0 100%; color: var(--color-muted); font: 500 var(--text-mono-label) var(--font-mono); letter-spacing: var(--tracking-mono-label); text-transform: uppercase; padding: 0; }
+  .row__label--dark { color: var(--color-steel); }
+  .panel-navy { padding: var(--space-lg); background: var(--color-navy); }
+  .panel-deep { padding: var(--space-lg); background: var(--color-deep-ink); }
+  .panel-orange { padding: var(--space-lg); background: var(--color-orange); }
+  .panel-orange .row__label { color: var(--color-ink); }
+  .stack { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-md); }
+  .stack > :global(.alert), .stack > :global(.demo-banner) { align-self: stretch; }
+  .grid3 { display: grid; gap: var(--space-lg); }
+  @media (min-width: 768px) { .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1200px) { .grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  .sc__chrome { display: flex; flex-direction: column; gap: var(--space-md); padding-bottom: var(--space-3xl); }
+  .sc__chrome > .container > h2 { padding-bottom: var(--space-xs); border-bottom: 1px solid var(--color-neutral); }
+  .sc__spacer { padding-top: var(--space-md); }
+  .callbar-demo :global(.callbar) { position: static; display: flex; max-width: 390px; }
+</style>

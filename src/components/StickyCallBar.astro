@@ -1,0 +1,26 @@
+---
+// StickyCallBar: phones only (4:253), fixed to the bottom of the viewport, hidden from 768px up.
+// Deep-ink ground, padding 12, gap 8: small primary "Book a time" + small ghost-on-dark "Call now", equal widths.
+// BaseLayout adds body padding (global.css .has-callbar) so it never covers the footer text.
+import Button from "./Button.astro";
+import { site } from "../data/site.js";
+---
+<nav class="callbar on-dark" aria-label="Quick actions">
+  <Button href={site.primaryCta.href} size="small" class="callbar__btn">{site.callBar.book}</Button>
+  <Button href={site.phone.href} size="small" variant="ghost-on-dark" class="callbar__btn" aria-label={`Call now, ${site.phone.display}`}>{site.callBar.call}</Button>
+</nav>
+
+<style>
+  .callbar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 60;
+    display: flex;
+    gap: var(--space-xs);
+    padding: var(--space-sm);
+    padding-bottom: calc(var(--space-sm) + env(safe-area-inset-bottom, 0px));
+    background: var(--color-deep-ink);
+  }
+  .callbar :global(.callbar__btn) { flex: 1 1 0; min-width: 0; }
+  @media (min-width: 768px) { .callbar { display: none; } }
+</style>

@@ -1,0 +1,159 @@
+---
+// About (the shop): Figma desktop 21:52 (908 tall), phone 22:52 (1283 tall).
+// Left: story and a spec table. Right (desktop) / below (phone): the AI stand-in photo with its always-visible
+// SAMPLE caption, then the floor plan (our own linework). The plan is an inline SVG for the geometry (scales with the
+// box, strokes stay 1-2px) with HTML labels on top, so the 12px mono text stays readable at 350px wide.
+// Photo `sizes` mirrors the layout: gutters 20 / 40 / 64 (global.css); from 1024 the visuals column is 648/1248 of
+// (container - 64 gap), capped at 648 by the 1312 container.
+import { Picture } from "astro:assets";
+import SectionHeading from "../SectionHeading.astro";
+import { about } from "../../data/home.js";
+import shopBay from "../../assets/about-shop-bay.jpg";
+
+const plan = about.floorPlan;
+// Geometry from 21:73, relative to the outer wall's top-left corner (Figma x 32, y 48); 584 x 312 drawing area
+// (wall 264 tall, dimension line centred at 303, ticks 294 to 312). Phone 22:73 is the same drawing at 0.54 scale.
+const bays = [
+  { label: "BAY 1", x: 97.33 },
+  { label: "BAY 2", x: 292 },
+  { label: "BAY 3", x: 486.67 },
+];
+const rooms = [
+  { label: "OFFICE AND WAITING", x: 194.67 },
+  { label: "PARTS", x: 486.67 },
+];
+const pct = (x: number, of: number) => `${((x / of) * 100).toFixed(3)}%`;
+---
+<section class="about" id="about" aria-labelledby="about-title">
+  <div class="container about__layout">
+    <div class="about__story">
+      <SectionHeading eyebrow={about.eyebrow} title={about.title} id="about-title" />
+      <p class="about__lead">{about.lead}</p>
+      <p class="about__note">{about.note}</p>
+      <dl class="specs">
+        {about.specs.map((s) => (
+          <div class="specs__row">
+            <dt class="specs__key">{s.key}</dt>
+            <dd class="specs__value">{s.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+
+    <div class="about__visuals">
+      <figure class="photo">
+        <div class="photo__frame">
+          <Picture
+            src={shopBay}
+            alt={about.photo.alt}
+            widths={[350, 648, 700, 1296]}
+            sizes="(min-width: 1440px) 648px, (min-width: 1200px) calc((100vw - 192px) * 0.5192), (min-width: 1024px) calc((100vw - 144px) * 0.5192), (min-width: 768px) calc(100vw - 80px), calc(100vw - 40px)"
+            formats={["webp"]}
+            fallbackFormat="jpg"
+            quality={78}
+            loading="lazy"
+            decoding="async"
+            class="photo__img"
+          />
+        </div>
+        <figcaption class="photo__caption">{about.photo.caption}</figcaption>
+      </figure>
+
+      <div class="plan" role="img" aria-label={plan.label}>
+        <div class="plan__head" aria-hidden="true">
+          <span class="plan__sheet">{plan.sheet}</span>
+          <span>{plan.disclaimer}</span>
+        </div>
+        <div class="plan__drawing" aria-hidden="true">
+          <svg class="plan__svg" viewBox="0 0 584 312" width="584" height="312" focusable="false">
+            <g class="plan__walls">
+              <rect x="1" y="1" width="582" height="262" />
+              <path d="M195.67 0V160 M390.33 0V264 M0 161H584" />
+            </g>
+            <g class="plan__lifts">
+              <rect x="44.5" y="44.5" width="105.67" height="83" />
+              <rect x="239.17" y="44.5" width="105.67" height="83" />
+              <rect x="433.83" y="44.5" width="105.67" height="83" />
+            </g>
+            <path class="plan__dim" d="M0 303H584 M1 294V312 M583 294V312" />
+          </svg>
+          {bays.map((b) => <span class="plan__label plan__label--bay" style={`left:${pct(b.x, 584)}`}>{b.label}</span>)}
+          {rooms.map((r) => <span class="plan__label plan__label--room" style={`left:${pct(r.x, 584)}`}>{r.label}</span>)}
+        </div>
+        <p class="plan__dimlabel" aria-hidden="true">{plan.dimension}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Phone (22:52): 48 padding, story then visuals with gap 32; story gap 24; spec keys 104 wide. */
+  .about { background: var(--color-page); padding-block: var(--space-2xl); }
+  .about__layout { display: grid; gap: var(--space-xl); }
+  .about__story { display: flex; flex-direction: column; gap: var(--space-lg); min-width: 0; }
+  .about__lead { color: var(--color-ink); font: 400 var(--text-body-lg) var(--font-sans); }
+  .about__note { color: var(--color-muted); font: 400 var(--text-body-md) var(--font-sans); }
+
+  .specs { border-top: 1px solid var(--color-neutral); margin: 0; }
+  .specs__row {
+    display: flex; align-items: center; gap: var(--space-md);
+    padding-block: 14px;
+    border-bottom: 1px solid var(--color-neutral);
+  }
+  .specs__key {
+    flex: none; width: 104px;
+    color: var(--color-muted);
+    font: 500 var(--text-mono-label) var(--font-mono);
+    letter-spacing: var(--tracking-mono-label);
+  }
+  .specs__value { flex: 1; min-width: 0; margin: 0; color: var(--color-ink); font: 400 var(--text-body-md) var(--font-sans); }
+
+  .about__visuals { display: flex; flex-direction: column; gap: var(--space-lg); min-width: 0; }
+  .photo { display: flex; flex-direction: column; gap: var(--space-xs); }
+  .photo__frame { height: 220px; border: 1px solid var(--color-neutral); overflow: hidden; background: var(--color-navy); }
+  .photo__frame :global(.photo__img) { width: 100%; height: 100%; object-fit: cover; }
+  .photo__caption,
+  .plan__head,
+  .plan__label,
+  .plan__dimlabel {
+    font: 500 var(--text-mono-label) var(--font-mono);
+    letter-spacing: var(--tracking-mono-label);
+    white-space: nowrap;
+  }
+  .photo__caption { color: var(--color-muted); white-space: normal; }
+
+  /* Floor plan box (22:73 phone: 350 x 242). */
+  .plan {
+    padding: 7px 15px 19px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-neutral);
+  }
+  .plan__head { display: flex; justify-content: space-between; gap: var(--space-md); margin-bottom: var(--space-sm); color: var(--color-muted); }
+  .plan__sheet { display: none; }
+  .plan__drawing { position: relative; }
+  .plan__svg { width: 100%; height: auto; overflow: visible; }
+  .plan__svg * { fill: none; vector-effect: non-scaling-stroke; }
+  .plan__walls { stroke: var(--color-navy); stroke-width: 2; }
+  .plan__lifts { stroke: var(--color-border-field); stroke-width: 1; }
+  .plan__dim { stroke: var(--color-orange); stroke-width: 2; }
+  .plan__label { position: absolute; transform: translateX(-50%); color: var(--color-muted); }
+  .plan__label--bay { top: 8px; }
+  .plan__label--room { top: 67.95%; translate: 0 -50%; }
+  .plan__dimlabel { margin-top: 1px; color: var(--color-accent-text); text-align: center; }
+
+  @media (min-width: 768px) {
+    .about { padding-block: 80px; }
+    .photo__frame { height: 300px; }
+    .specs__key { width: 160px; }
+    /* Desktop plan box (21:73: 648 x 400). */
+    .plan { padding: 15px 31px 21px; }
+    .plan__head { margin-bottom: var(--space-md); }
+    .plan__sheet { display: inline; }
+    .plan__label--bay { top: 14px; }
+    .plan__dimlabel { margin-top: 2px; }
+  }
+  /* Desktop (21:53): story 600 and visuals 648 with a 64 gap at 1440, kept in that ratio below 1440. */
+  @media (min-width: 1024px) {
+    .about__layout { grid-template-columns: minmax(0, 600fr) minmax(0, 648fr); gap: var(--space-3xl); align-items: start; }
+  }
+</style>

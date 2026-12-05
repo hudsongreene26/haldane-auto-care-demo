@@ -1,0 +1,60 @@
+// Cloudflare Workers with static assets. Keys checked against the docs on 2026-11-29:
+//   https://developers.cloudflare.com/workers/static-assets/binding/  (directory, binding, run_worker_first as an array of patterns, not_found_handling)
+//   https://developers.cloudflare.com/workers/static-assets/headers/  (_headers applies to static responses only, not to Worker responses)
+//   https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/ (html_handling default auto-trailing-slash)
+//   https://developers.cloudflare.com/workers/wrangler/configuration/ (d1_databases, send_email)
+//   https://developers.cloudflare.com/workers/configuration/cron-triggers/ (triggers.crons; checked 2026-11-29)
+//   https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/ (periods 10 or 60 s only, so not used)
+// Claude Code does not run deploy commands. The user deploys, creates the D1 database and sets secrets.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "haldane-auto-care",
+  "main": "src/worker/index.js",
+  "compatibility_date": "2026-11-29",
+
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // The Worker runs first only for the API; everything else is served as a static asset (with public/_headers).
+    "run_worker_first": ["/api/*"],
+    "not_found_handling": "404-page"
+  },
+
+  "vars": {
+    "SITE_MODE": "demo"
+  },
+
+  // D1: appointment requests and rate-limit counters (migrations/0001_appointments.sql). Demo rows expire after 24 hours.
+  // Created 2026-11-30 with `npx wrangler d1 create haldane-auto-care-leads` (region ENAM).
+  // Local `wrangler dev` uses local storage, so the placeholder does not block local runs.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "haldane-auto-care-leads",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // Hourly cleanup (scheduled() in src/worker/index.js): deletes expired requests and rate-limit rows over 24 hours old.
+  // Runs only once deployed (by the user). Local `wrangler dev` never runs it on its own; tests call
+  // /cdn-cgi/local/scheduled instead.
+  "triggers": {
+    "crons": ["17 * * * *"]
+  }
+
+  // No R2 binding: this site has no file uploads.
+
+  // Email (Prompt 07): Cloudflare Email Service send binding for the owner notification (src/worker/lib/notify.js).
+  // Docs checked 2026-11-29: https://developers.cloudflare.com/email-service/configuration/send-bindings/
+  // No address in this file: the recipient is the Worker variable NOTIFY_TO and the sender NOTIFY_FROM (set by the user).
+  // Locally `wrangler dev` simulates it (logs the message, sends nothing). Deployed, sending needs a sender domain
+  // onboarded to Email Service; until then every send fails, notify_status is "failed" and the request still succeeds.
+  ,"send_email": [ { "name": "EMAIL" } ]
+
+  // Secrets (never in this file; set with `npx wrangler secret put <NAME>`, locally in .dev.vars, which is git-ignored):
+  //   TURNSTILE_SECRET_KEY  Turnstile siteverify for POST /api/appointment
+  //   IP_HASH_SALT          salt for hashing IPs in the rate limiter (raw IPs are never stored)
+  //   NOTIFY_TO             owner notification recipient: the NorthStar test inbox (demo). Missing: notification skipped.
+  //   NOTIFY_FROM           sender address on a domain onboarded to Email Service. Missing: notification skipped.
+}

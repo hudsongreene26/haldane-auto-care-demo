@@ -1,0 +1,76 @@
+---
+// Checkbox: Figma Checkbox 4:790. 22px box, radius 2, gap 12, body/sm label.
+// Unchecked: surface, 1.5px ink border. Checked: navy fill, on-navy check. Error: 2px error border, label in error red.
+// A native checkbox (visually replaced) so keyboard, forms and screen readers work as usual.
+interface Props {
+  id: string;
+  name?: string;
+  label: string;
+  checked?: boolean;
+  required?: boolean;
+  disabled?: boolean;
+  error?: string;
+  forceState?: "hover" | "focus";
+}
+const { id, name = id, label, checked = false, required = false, disabled = false, error, forceState } = Astro.props;
+const errorId = `${id}-error`;   // always rendered (hidden when empty) so the form script can fill it in place
+---
+<div data-field={id} class:list={["check", error && "check--error", forceState && `is-${forceState}`]}>
+  <label class="check__row" for={id}>
+    <input
+      class="check__input"
+      type="checkbox"
+      id={id}
+      name={name}
+      checked={checked}
+      required={required}
+      disabled={disabled}
+      aria-invalid={error ? "true" : undefined}
+      aria-describedby={error ? errorId : undefined}
+    />
+    <span class="check__box" aria-hidden="true">
+      <svg viewBox="0 0 16 16" width="16" height="16"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" /></svg>
+    </span>
+    <span class="check__label">{label}</span>
+  </label>
+  <p class="check__error" id={errorId} hidden={!error} data-field-error>{error}</p>
+</div>
+
+<style>
+  .check__row {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    min-height: 44px;
+    padding-block: 11px;
+    cursor: pointer;
+  }
+  .check__input { position: absolute; left: 0; top: 11px; width: 22px; height: 22px; margin: 0; opacity: 0; cursor: inherit; }
+  .check__box {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid var(--color-ink);
+    border-radius: var(--radius-sharp);
+    background: var(--color-surface);
+    color: var(--color-on-navy);
+  }
+  .check__box svg { opacity: 0; }
+  .check__label { font: 400 var(--text-body-sm) var(--font-sans); color: var(--color-ink); }
+
+  .check__row:hover .check__box, .is-hover .check__box { background: var(--color-page); }
+  .check__input:checked + .check__box { background: var(--color-navy); border-color: var(--color-navy); }
+  .check__input:checked + .check__box svg { opacity: 1; }
+  .check__input:focus-visible + .check__box, .is-focus .check__box {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+  .check--error .check__box { border: 2px solid var(--color-error); }
+  .check--error .check__label, .check__error { color: var(--color-error); }
+  .check__error { font: 400 var(--text-body-sm) var(--font-sans); padding-left: 34px; }
+  .check__input:disabled + .check__box { border-color: var(--color-neutral); background: var(--color-page); }
+  .check__row:has(.check__input:disabled) { cursor: not-allowed; color: var(--color-muted); }
+</style>

@@ -1,0 +1,15 @@
+<!-- Figma 23:205 (frame 23:311), Figma AI generate_vector_illustration 2026-11-29; AI-generated stand-in, see PLACEHOLDERS.md. Strokes use currentColor. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(6.5 6.5)">
+    <path d="M29.5 15C29.5 23.0081 23.0081 29.5 15 29.5C6.99187 29.5 0.5 23.0081 0.5 15C0.5 6.99187 6.99187 0.5 15 0.5C23.0081 0.5 29.5 6.99187 29.5 15Z"/>
+  </g>
+  <g transform="translate(10.5 10.5)">
+    <path d="M21.5 11C21.5 16.799 16.799 21.5 11 21.5C5.20101 21.5 0.5 16.799 0.5 11C0.5 5.20101 5.20101 0.5 11 0.5C16.799 0.5 21.5 5.20101 21.5 11Z"/>
+    <path d="M13.5 11C13.5 12.3807 12.3807 13.5 11 13.5C9.61929 13.5 8.5 12.3807 8.5 11C8.5 9.61929 9.61929 8.5 11 8.5C12.3807 8.5 13.5 9.61929 13.5 11Z"/>
+    <path d="M11 0.5V8.5M20.985 7.755L13.38 10.225M17.17 19.495L12.47 13.025M4.83001 19.495L9.53001 13.025M1.01501 7.755L8.62002 10.225"/>
+  </g>
+  <g transform="translate(32.5 32)">
+    <path d="M9.50001 8.00001H0.500008L7.00001 0.500008"/>
+    <path d="M5.50003 7.99998C5.5003 7.28308 5.3464 6.57451 5.04877 5.92231C4.75114 5.27011 4.31674 4.68955 3.77503 4.21998"/>
+  </g>
+</svg>

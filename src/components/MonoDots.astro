@@ -1,0 +1,15 @@
+---
+// MonoDots: renders "A · B · C" with wider gaps around each "·", like the double spaces in the desktop frames
+// ("WORK ORDER Nº 0001  ·  NEW REQUEST", 2:71). The text itself keeps single spaces; phones use single spacing (4:78).
+interface Props { text: string }
+const parts = Astro.props.text.split(" · ");
+---
+{parts.map((p, i) => (
+  <Fragment>{i > 0 && <span class="mono-dot"> · </span>}{p}</Fragment>
+))}
+
+<style>
+  @media (min-width: 768px) {
+    .mono-dot { margin-inline: 1ch; }
+  }
+</style>

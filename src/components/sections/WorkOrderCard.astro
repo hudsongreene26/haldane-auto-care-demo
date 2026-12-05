@@ -1,0 +1,441 @@
+---
+// WorkOrderCard: the appointment request, styled as a work order. Prompt 07 makes it work.
+// Steps 1 to 3 (picker, Home 2:69 / 4:77; states 5:55 errors, 5:119 slot unavailable, 6:894 loading), step 4 details
+// (5:179 default, 5:230 errors, 5:277 submitting, 5:328 server error), success (6:205) and the demo preview of what
+// the owner and customer would receive (6:241). Behaviour: src/scripts/work-order.js (one module, no framework).
+// Every state's markup is in the HTML (hidden until used), so scoped styles apply and nothing is built from strings.
+// Field rules and messages: src/lib/appointment-rules.js (shared with the Worker). Email texts:
+// src/lib/appointment-messages.js (shared with the Worker's owner notification).
+// JS off: the controls are hidden and the card shows the call message plus a <noscript> line (Prompt 02 / 07).
+// Days: the next five open weekdays after today in the shop's time zone, filled by an inline script right after the
+// cells (no stale build dates), then refreshed from GET /api/availability (Full days, taken times).
+import Chip from "../Chip.astro";
+import DayCell from "../DayCell.astro";
+import Button from "../Button.astro";
+import MonoDots from "../MonoDots.astro";
+import Field from "../Field.astro";
+import Textarea from "../Textarea.astro";
+import Checkbox from "../Checkbox.astro";
+import Alert from "../Alert.astro";
+import DemoBanner from "../DemoBanner.astro";
+import { siteConfig } from "../../../site.config.js";
+import { workOrder } from "../../data/home.js";
+import { site } from "../../data/site.js";
+import { nextOpenDays, monthLabel, fillDays } from "../../lib/days.js";
+
+const openDays = siteConfig.hours.filter((h) => h.open).map((h) => h.day);
+const opts = { openDays, timeZone: siteConfig.timeZone, count: siteConfig.appointment.pickerDays };
+const days = nextOpenDays(opts); // build-time placeholder; replaced in the browser before first paint
+const fill = `(${fillDays.toString()})(${JSON.stringify(opts)});`;
+const { concerns, slots, fieldMax } = siteConfig.appointment;
+const step = (s: string) => { const [n, ...rest] = s.split(" "); return { n, text: rest.join(" ") }; };
+const steps = {
+  concern: step(workOrder.steps.concern),
+  day: step(workOrder.steps.day),
+  time: step(workOrder.steps.time),
+};
+const d = workOrder.details;
+const f = d.fields;
+const s = workOrder.success;
+const p = workOrder.preview;
+// Plain strings for the script (functions in home.js are expanded here, so the browser bundle stays small).
+const copy = {
+  loadingDays: workOrder.loadingDays,
+  loadingTimes: workOrder.loadingTimes,
+  fullDay: workOrder.fullDay("{weekday}", "{date}"),
+  send: d.send,
+  sending: d.sending,
+  retry: d.retry,
+  customerTo: p.customer.to("{email}"),
+  customerToNone: p.customer.to(""),
+};
+---
+<div class="wo-wrap" data-appt>
+<form class="wo" id="book" tabindex="-1" aria-labelledby="wo-title" novalidate data-work-order data-state="picker" action="#book">
+  <div class="wo__head">
+    <h2 class="wo__ref" id="wo-title" tabindex="-1">
+      <span data-head="picker"><MonoDots text={workOrder.header.left} /></span>
+      <span data-head="details" hidden><MonoDots text={d.header.left} /></span>
+      <span data-head="success" hidden>WORK ORDER Nº <span data-ref>0000</span><MonoDots text=" · RECEIVED" /></span>
+    </h2>
+    <p class="wo__meta">
+      <span data-head="picker"><MonoDots text={workOrder.header.right} /></span>
+      <span data-head="details" hidden>{d.header.right}</span>
+      <span data-head="success" hidden>{s.meta}</span>
+    </p>
+  </div>
+  <hr class="wo__rule" />
+
+  {/* One alert slot at the top of the card (5:55, 5:119, 5:230, 5:328). Announcements go through the live region
+      below, so the alerts themselves carry no live role (no double reading). tabindex -1: focus moves here when a
+      whole-request message appears (server error, slot unavailable). */}
+  <div class="wo__alert" data-alert="error" tabindex="-1" hidden><Alert kind="error" role="none"><span data-alert-text></span></Alert></div>
+  <div class="wo__alert" data-alert="info" tabindex="-1" hidden><Alert kind="info" role="none"><span data-alert-text></span></Alert></div>
+  <p class="visually-hidden" aria-live="assertive" aria-atomic="true" data-live></p>
+
+  {/* ---------- Steps 1 to 3: picker ---------- */}
+  <div class="wo__step-wrap" data-step="picker">
+    <div class="wo__controls">
+      <fieldset class="wo__group wo__group--concern" data-group="service">
+        <legend class="wo__step"><span class="wo__n">{steps.concern.n}</span>{steps.concern.text}</legend>
+        <div class="wo__chips">
+          {concerns.map((c) => <Chip name="service" value={c.id} label={c.label} />)}
+        </div>
+        <p class="wo__msg" id="wo-msg-service" data-msg="service" hidden></p>
+      </fieldset>
+
+      <fieldset class="wo__group wo__group--day" data-group="day">
+        <legend class="wo__step"><span class="wo__n">{steps.day.n}</span>{steps.day.text}</legend>
+        <div class="wo__days" data-wo-days>
+          {days.map((day) => (
+            <DayCell name="day" value={day.iso} weekday={day.weekday} date={day.date} fullLabel={day.label} data-day-cell />
+          ))}
+        </div>
+        {/* One line under the days: the month, or "Checking the schedule...", "THU 3 is full", "Pick a day." */}
+        <p class="wo__month wo__msg--day" id="wo-msg-day" data-wo-month data-msg="day">{monthLabel(days)}</p>
+        <script is:inline set:html={fill} />
+      </fieldset>
+
+      <fieldset class="wo__group wo__group--time" data-group="time">
+        <legend class="wo__step"><span class="wo__n">{steps.time.n}</span>{steps.time.text}</legend>
+        <div class="wo__chips">
+          {slots.map((sl) => <Chip name="time" value={sl.value} label={sl.label} />)}
+        </div>
+        {/* Reserved line (empty by default) so loading, the taken hint and errors never move the layout. */}
+        <p class="wo__msg wo__msg--reserved" id="wo-msg-time" data-msg="time"></p>
+      </fieldset>
+    </div>
+
+    <div class="wo__submit">
+      <Button type="submit" class="wo__button" data-continue>{workOrder.submit}</Button>
+      <p class="wo__fine">{workOrder.finePrint}</p>
+    </div>
+  </div>
+
+  {/* ---------- Step 4: details ---------- */}
+  <div class="wo__step-wrap wo__details" data-step="details" hidden>
+    <div class="wo__summary">
+      <p class="wo__summary-text" data-summary></p>
+      <button type="button" class="wo__change" data-change aria-label={d.changeLabel}>{d.change}</button>
+    </div>
+    <DemoBanner compact />
+    <div class="wo__fields">
+      <Field id="appt-name" name="name" label={f.name.label} placeholder={f.name.placeholder} hint={f.name.hint} autocomplete="name" maxlength={fieldMax.name} />
+      <Field id="appt-phone" name="phone" type="tel" label={f.phone.label} placeholder={f.phone.placeholder} hint={f.phone.hint} autocomplete="tel" inputmode="tel" maxlength={fieldMax.phone} />
+      <Field id="appt-email" name="email" type="email" label={f.email.label} optional placeholder={f.email.placeholder} hint={f.email.hint} autocomplete="email" inputmode="email" maxlength={fieldMax.email} />
+      <Field id="appt-vehicle" name="vehicle" label={f.vehicle.label} placeholder={f.vehicle.placeholder} hint={f.vehicle.hint} autocomplete="off" maxlength={fieldMax.vehicle} />
+    </div>
+    <Textarea id="appt-note" name="note" label={f.note.label} optional placeholder={f.note.placeholder} maxlength={fieldMax.note} counter />
+    <Checkbox id="appt-consent" name="consent" label={f.consent} />
+    <p class="wo__privacy">{d.privacy.text} <a href={d.privacy.href}>{d.privacy.link}</a>.</p>
+    {/* Turnstile renders here when this step first opens (script loaded then, not with the page). Space reserved. */}
+    <div class="wo__turnstile" data-turnstile></div>
+    {/* Honeypot (API field "website"): hidden from people and assistive tech; bots that fill it get a fake success. */}
+    <div class="wo__hp" aria-hidden="true">
+      <label>Website (leave empty) <input type="text" name="website" tabindex="-1" autocomplete="off" value="" /></label>
+    </div>
+    <div class="wo__actions">
+      <Button variant="outline" data-back>{d.back}</Button>
+      <Button type="submit" class="wo__send" data-send>{d.send}</Button>
+    </div>
+  </div>
+
+  {/* ---------- Success (6:205) ---------- */}
+  <div class="wo__step-wrap wo__success" data-step="success" hidden>
+    <div class="wo__alert" data-alert="success" tabindex="-1">
+      <Alert kind="success" role="none"><span data-success-text></span></Alert>
+    </div>
+    <dl class="wo__table">
+      <div><dt>{s.rows.service}</dt><dd data-out="service"></dd></div>
+      <div><dt>{s.rows.day}</dt><dd data-out="day"></dd></div>
+      <div><dt>{s.rows.time}</dt><dd data-out="time"></dd></div>
+      <div><dt>{s.rows.vehicle}</dt><dd data-out="vehicle"></dd></div>
+      <div><dt>{s.rows.callBack}</dt><dd data-out="callBack"></dd></div>
+    </dl>
+    <h3 class="wo__next-title">{s.nextTitle}</h3>
+    <ol class="wo__next">
+      {s.next.map((line, i) => <li><span class="wo__next-n">{i + 1}</span>{line}</li>)}
+    </ol>
+    <Alert kind="info" role="none">{s.demoNote}</Alert>
+    <div class="wo__actions">
+      <Button href="/">{s.home}</Button>
+      <Button variant="outline" data-another>{s.another}</Button>
+    </div>
+  </div>
+
+  <p class="wo__nojs">
+    {workOrder.noJs.text} <a href={workOrder.noJs.phone.href}>{workOrder.noJs.phone.display}</a>.
+  </p>
+  <noscript>
+    <p class="wo__noscript">{workOrder.noScript} <a href={site.phone.href}>{site.phone.display}</a></p>
+  </noscript>
+  <script type="application/json" data-wo-copy set:html={JSON.stringify(copy)} />
+</form>
+
+{/* ---------- Demo preview (6:241): what the owner and the customer would receive ---------- */}
+<section class="wo-preview" aria-labelledby="wo-preview-title" data-preview hidden>
+  <h3 class="wo-preview__label" id="wo-preview-title">{p.label}</h3>
+  <div class="wo-preview__cols">
+    <article class="wo-preview__mail" aria-labelledby="wo-preview-owner">
+      <h4 class="wo-preview__kind" id="wo-preview-owner">{p.owner.title}</h4>
+      <p class="wo-preview__to">{p.owner.to}</p>
+      <p class="wo-preview__subject" data-mail="owner-subject"></p>
+      <hr class="wo-preview__rule" />
+      <div class="wo-preview__body" data-mail="owner-body"></div>
+    </article>
+    <article class="wo-preview__mail" aria-labelledby="wo-preview-customer">
+      <h4 class="wo-preview__kind" id="wo-preview-customer">{p.customer.title}</h4>
+      <p class="wo-preview__to" data-mail="customer-to"></p>
+      <p class="wo-preview__subject" data-mail="customer-subject"></p>
+      <hr class="wo-preview__rule" />
+      <div class="wo-preview__body" data-mail="customer-body"></div>
+    </article>
+  </div>
+  <p class="wo-preview__foot">{p.footnote}</p>
+</section>
+</div>
+
+<script>
+  import { initWorkOrder } from "../../scripts/work-order.js";
+  initWorkOrder(document.querySelector("[data-appt]"));
+</script>
+
+<style>
+  .wo-wrap { display: flex; flex-direction: column; gap: var(--space-lg); }
+  /* #book target: links (nav, call bar, CTA band) move focus here (tabindex="-1"). The ring shows for keyboard
+     users only and sits on the navy hero ground: orange on navy, 4.8:1. */
+  .wo:focus { outline: none; }
+  .wo:focus-visible { outline: 2px solid var(--color-orange); outline-offset: 4px; }
+  .wo {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;                                   /* phone 4:77 */
+    width: 100%;
+    max-width: 1040px;
+    margin-inline: auto;
+    padding: 20px;
+    border: 1px solid var(--color-ink);
+    border-radius: var(--radius-sharp);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    text-align: left;
+  }
+  .wo__head { display: flex; justify-content: space-between; gap: var(--space-md); }
+  .wo__ref, .wo__meta, .wo__step {
+    margin: 0;
+    font: 500 var(--text-mono-label) var(--font-mono);
+    letter-spacing: var(--tracking-mono-label);
+    text-transform: uppercase;
+  }
+  .wo__ref:focus { outline: none; }
+  .wo__meta { display: none; color: var(--color-muted); white-space: nowrap; }
+  .wo__rule { display: none; width: 100%; height: 1px; margin: 0; border: 0; background: var(--color-neutral); }
+  .wo__alert:focus { outline: none; }
+  .wo__alert:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+
+  .wo__step-wrap { display: flex; flex-direction: column; gap: inherit; }
+  .wo__controls { display: flex; flex-direction: column; gap: 18px; }
+  .wo__group { min-width: 0; margin: 0; padding: 0; border: 0; }
+  /* Legends float so they lay out like a normal block (label, then content 10 / 12px below). */
+  .wo__step { float: left; width: 100%; margin-bottom: 10px; padding: 0; color: var(--color-accent-text); }
+  .wo__step + * { clear: both; }
+  .wo__n { margin-right: 1ch; }
+
+  /* Chips: Figma rows are 38px faces 8px apart (2:77). The 44px hit area overlaps that gap: each chip is pulled in
+     3px top and bottom, so faces sit 8px apart and the group keeps the Figma height (130 for three rows). */
+  .wo__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .wo__chips :global(.chip) { margin-block: -3px; }
+
+  .wo__days {
+    display: flex;
+    gap: 6px;
+    --day-flex: 1 1 0;
+    --day-w: 100%;
+    --day-h: 62px;
+    --day-weekday: var(--color-muted);
+  }
+  .wo__month { margin-top: 10px; color: var(--color-muted); font: 400 var(--text-body-sm) var(--font-sans); }
+  /* Group messages (5:55 errors, 5:119 hint, 6:894 loading): body/sm, 12px under the group. */
+  .wo__msg { margin-top: var(--space-sm); color: var(--color-muted); font: 400 var(--text-body-sm) var(--font-sans); }
+  .wo__msg--reserved { min-height: 22px; }
+  .wo__month.wo__msg--day { margin-top: 10px; }
+
+  /* Picker errors (5:55): error-red step label, outlines and message. */
+  .wo__group.is-invalid .wo__step,
+  .wo__group.is-invalid .wo__msg,
+  .wo__group.is-invalid .wo__month { color: var(--color-error); }
+  .wo__group.is-invalid :global(.chip__input:not(:disabled) + .chip__face),
+  .wo__group.is-invalid :global(.day__input:not(:disabled) + .day__face) { border-color: var(--color-error); }
+
+  /* Loading (6:894): day and time choices are disabled and muted until the schedule arrives. */
+  .wo.is-loading .wo__days :global(.day__face) { background: var(--color-page); color: var(--color-muted); }
+  .wo.is-loading .wo__group--time :global(.chip__face) { text-decoration: none; }
+
+  .wo__submit { display: flex; flex-direction: column; gap: 18px; }
+  .wo__submit :global(.wo__button) { width: 100%; }
+  .wo__fine { color: var(--color-muted); font: 400 var(--text-body-sm) var(--font-sans); }
+
+  /* ---------- Details (5:179) ---------- */
+  .wo__summary {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 14px;
+    border: 1px solid var(--color-neutral);
+    border-radius: var(--radius-sharp);
+    background: var(--color-page);
+  }
+  .wo__summary-text { font: 400 var(--text-body-md) var(--font-sans); }
+  /* CHANGE: mono accent text (A8500A on page, 5.1:1). 44px target overlapping the box padding. */
+  .wo__change {
+    min-height: 44px;
+    margin-block: -10px -14px;
+    margin-inline: -6px;
+    padding: 0 6px;
+    border: 0;
+    background: none;
+    color: var(--color-accent-text);
+    font: 500 var(--text-mono-label) var(--font-mono);
+    letter-spacing: var(--tracking-mono-label);
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .wo__change:hover { text-decoration: underline; }
+  .wo__fields { display: grid; grid-template-columns: 1fr; gap: var(--space-sm) 20px; }
+  /* Prompt 09: the consent row keeps its 44px hit area but overlaps the 20px gaps around it (11px each side), so the
+     22px box sits where 5:179 draws it. Its error line tucks under the label (5:230). */
+  .wo__details :global(.check__row) { margin-block: -11px; }
+  /* The compact demo banner belongs to the summary above it: 8px apart instead of the 20px row gap. */
+  .wo__details > :global(.demo-banner) { margin-top: calc(var(--space-xs) - 20px); }
+  .wo__details :global(.check__error) { margin-top: 13px; }
+  .wo__privacy { color: var(--color-muted); font: 400 var(--text-body-sm) var(--font-sans); }
+  .wo__privacy a { color: var(--color-ink); }
+  /* Turnstile widget is 300 x 65 (normal size): space reserved so it never moves the buttons. */
+  .wo__turnstile { min-height: 65px; }
+  .wo__hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  .wo__actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+  /* Sending (5:277): slate fill with on-navy text (6.2:1); not a disabled button, so focus stays on it. */
+  .wo__actions :global(.wo__send.is-sending) {
+    background: var(--color-muted);
+    border-color: var(--color-muted);
+    color: var(--color-on-navy);
+    cursor: progress;
+  }
+
+  /* ---------- Success (6:205) ---------- */
+  .wo__table { margin: 0; border-bottom: 1px solid var(--color-neutral); }
+  .wo__table > div { display: flex; gap: var(--space-sm); padding-block: 12px; border-top: 1px solid var(--color-neutral); }
+  .wo__table dt {
+    flex: none;
+    width: 120px;
+    color: var(--color-muted);
+    font: 500 var(--text-mono-label) var(--font-mono);
+    letter-spacing: var(--tracking-mono-label);
+    line-height: 26px;
+  }
+  .wo__table dd { margin: 0; min-width: 0; overflow-wrap: anywhere; font: 400 var(--text-body-md) var(--font-sans); }
+  .wo__next-title {
+    margin: 0;
+    color: var(--color-accent-text);
+    font: 500 var(--text-mono-label) var(--font-mono);
+    letter-spacing: var(--tracking-mono-label);
+  }
+  .wo__next { display: flex; flex-direction: column; gap: 20px; margin: 0; padding: 0; list-style: none; font: 400 var(--text-body-md) var(--font-sans); }
+  /* 6:205 / 6:506: the number runs inline and wrapped lines return to the left edge (Prompt 09: a hanging indent
+     wrapped every phone line one word earlier). */
+  .wo__next-n { margin-right: 1ch; }
+
+  .wo__nojs { display: none; font: 700 var(--text-heading-xs) var(--font-sans); }
+  .wo__nojs a, .wo__noscript a { color: var(--color-ink); }
+  .wo__noscript { font: 400 var(--text-body-md) var(--font-sans); }
+  :global(.no-js) .wo__step-wrap, :global(.no-js) .wo__alert { display: none; }
+  :global(.no-js) .wo__nojs { display: block; }
+
+  /* Step changes: a 150 ms fade, only when the visitor allows motion. No movement, so no layout shift. */
+  @media (prefers-reduced-motion: no-preference) {
+    .wo__step-wrap.is-entering { animation: wo-enter 150ms ease-out; }
+    @keyframes wo-enter { from { opacity: 0; } to { opacity: 1; } }
+  }
+
+  /* ---------- Demo preview (6:241) ---------- */
+  .wo-preview {
+    /* Above the hero band's page-coloured ::after layer (Hero.astro), like the card itself. */
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    padding: 20px;
+    border: 1px solid var(--color-neutral);
+    background: var(--color-page);
+    color: var(--color-ink);
+    text-align: left;                            /* the hero centres its text */
+  }
+  .wo-preview__label, .wo-preview__kind {
+    margin: 0;
+    font: 500 var(--text-mono-label) var(--font-mono);
+    letter-spacing: var(--tracking-mono-label);
+  }
+  .wo-preview__kind { color: var(--color-accent-text); }
+  .wo-preview__cols { display: grid; grid-template-columns: 1fr; gap: var(--space-lg); align-items: start; }
+  .wo-preview__mail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid var(--color-neutral);
+    border-radius: var(--radius-sharp);
+    background: var(--color-surface);
+  }
+  .wo-preview__to { color: var(--color-muted); font: 400 var(--text-body-sm) var(--font-sans); overflow-wrap: anywhere; }
+  .wo-preview__subject { font: 700 var(--text-heading-xs) var(--font-sans); overflow-wrap: anywhere; }
+  .wo-preview__rule { width: 100%; height: 1px; margin: 0; border: 0; background: var(--color-neutral); }
+  .wo-preview__body { display: flex; flex-direction: column; gap: var(--space-sm); font: 400 var(--text-body-md) var(--font-sans); }
+  .wo-preview__body :global(p) { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .wo-preview__foot { color: var(--color-muted); font: 400 var(--text-body-sm) var(--font-sans); }
+
+  /* Phone details and success (6:455, 6:506): the meta line sits under the reference, then the rule; the action
+     buttons are full width and stacked. (The phone picker keeps the Home card 4:77: no meta line, no rule.) */
+  @media (max-width: 767.98px) {
+    .wo[data-state="details"] .wo__head, .wo[data-state="success"] .wo__head { flex-direction: column; gap: 4px; }
+    .wo[data-state="details"] .wo__meta, .wo[data-state="success"] .wo__meta,
+    .wo[data-state="details"] .wo__rule, .wo[data-state="success"] .wo__rule { display: block; }
+    .wo[data-state="details"], .wo[data-state="success"] { gap: 20px; }
+    .wo__success .wo__actions { flex-direction: column; }
+    .wo__success .wo__actions :global(.btn) { width: 100%; }
+  }
+  @media (min-width: 640px) {
+    .wo__fields { grid-template-columns: 1fr 1fr; gap: 20px; }
+    .wo__summary { flex-direction: row; align-items: center; justify-content: space-between; }
+    .wo__change { margin-block: -14px; }
+    .wo__table dt { width: 160px; }
+  }
+  @media (min-width: 768px) {
+    .wo { gap: var(--space-lg); padding: 28px var(--space-xl) var(--space-xl); }
+    .wo__meta, .wo__rule { display: block; }
+    .wo__controls { gap: var(--space-lg); }
+    .wo__step { margin-bottom: var(--space-sm); }
+    .wo__days { gap: var(--space-xs); --day-flex: none; --day-w: 52px; --day-h: 60px; }
+    .wo__month { margin-top: var(--space-sm); }
+    .wo__month.wo__msg--day { margin-top: var(--space-sm); }
+    .wo__submit { flex-direction: row; align-items: center; gap: 20px; }
+    .wo__submit :global(.wo__button) { width: auto; flex: none; }
+    .wo__fine { flex: 1; min-width: 0; }
+    /* Details and success frames (5:179, 6:205): a 720px card, padding 32, 20px between rows. */
+    .wo[data-state="details"], .wo[data-state="success"] { max-width: 720px; gap: 20px; padding: var(--space-xl); }
+    .wo-preview { padding: var(--space-xl); }
+    .wo-preview__mail { padding: var(--space-lg); }
+  }
+  @media (min-width: 1024px) {
+    .wo-preview__cols { grid-template-columns: 1fr 1fr; }
+  }
+  /* Desktop: three columns 360 / 300 / 240, gap 32 (2:74). */
+  @media (min-width: 1100px) {
+    .wo__controls { display: grid; grid-template-columns: 360px 300px 240px; gap: var(--space-xl); }
+  }
+</style>

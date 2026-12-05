@@ -1,0 +1,98 @@
+---
+// Button: Figma Button 1:65. Style Primary (orange fill, ink text) / Secondary (navy, on-navy text) /
+// Ghost on dark (on-navy 1.5px outline, for navy grounds) / Outline (ink 1.5px outline).
+// Size Default (16/24 padding, 52px) / Small (10/16 padding, 40px in Figma; raised to 44px minimum here).
+// Renders <a> when href is given, otherwise <button>.
+interface Props {
+  variant?: "primary" | "secondary" | "ghost-on-dark" | "outline";
+  size?: "default" | "small";
+  href?: string;
+  type?: "button" | "submit" | "reset";
+  disabled?: boolean;
+  block?: boolean;
+  /** Showcase only: force a visual state on /scaffold-check. */
+  forceState?: "hover" | "focus";
+  class?: string;
+  [key: string]: any;
+}
+const {
+  variant = "primary",
+  size = "default",
+  href,
+  type = "button",
+  disabled = false,
+  block = false,
+  forceState,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const classes = [
+  "btn",
+  `btn--${variant}`,
+  `btn--${size}`,
+  block && "btn--block",
+  forceState && `is-${forceState}`,
+  variant === "ghost-on-dark" && "on-dark",
+  className,
+];
+---
+{href && !disabled ? (
+  <a href={href} class:list={classes} {...rest}><slot /></a>
+) : href && disabled ? (
+  <a role="link" aria-disabled="true" class:list={classes} {...rest}><slot /></a>
+) : (
+  <button type={type} disabled={disabled} class:list={classes} {...rest}><slot /></button>
+)}
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-height: 52px;
+    padding: var(--space-md) var(--space-lg);      /* Default: 16 / 24 */
+    border: 1.5px solid transparent;
+    border-radius: var(--radius-sharp);
+    font: 700 var(--text-label-button) var(--font-sans);
+    text-decoration: none;
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  }
+  .btn--small {
+    min-height: 44px;                                /* Figma 40px; 44px minimum tap target */
+    padding: 10px var(--space-md);                   /* Small: 10 / 16 */
+  }
+  .btn--block { display: flex; width: 100%; }
+
+  /* Primary: orange fill, ink text (5.75:1). Orange is never text on light. */
+  .btn--primary { background: var(--color-orange); border-color: var(--color-orange); color: var(--color-ink); }
+  .btn--primary:hover, .btn--primary.is-hover { background: var(--hover-orange); border-color: var(--hover-orange); }
+
+  /* Secondary: navy fill, on-navy text (13.6:1) */
+  .btn--secondary { background: var(--color-navy); border-color: var(--color-navy); color: var(--color-on-navy); }
+  .btn--secondary:hover, .btn--secondary.is-hover { background: var(--hover-navy); border-color: var(--hover-navy); }
+
+  /* Ghost on dark: on-navy outline and text, for navy / deep-ink grounds */
+  .btn--ghost-on-dark { background: transparent; border-color: var(--color-on-navy); color: var(--color-on-navy); }
+  .btn--ghost-on-dark:hover, .btn--ghost-on-dark.is-hover { background: rgb(244 247 250 / 0.12); }
+
+  /* Outline: ink outline and text, transparent (on page, surface or the orange CTA band) */
+  .btn--outline { background: transparent; border-color: var(--color-ink); color: var(--color-ink); }
+  .btn--outline:hover, .btn--outline.is-hover { background: rgb(14 27 44 / 0.08); }
+
+  .btn.is-focus {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+  .btn--ghost-on-dark:focus-visible, .btn--ghost-on-dark.is-focus { outline-color: var(--focus-ring-color-on-dark); }
+
+  .btn:disabled, .btn[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+</style>

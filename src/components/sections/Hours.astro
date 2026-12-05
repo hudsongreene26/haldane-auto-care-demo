@@ -1,0 +1,162 @@
+---
+// Hours and service area: STATIC (Prompt 04). Figma desktop 21:114 (674 tall), phone 22:113 (972 tall).
+// The hours rows come from site.config.js (the same source as the status line and the footer; no second copy).
+// Service-area drawing: our own linework rebuilt from the frame's geometry (21:138 desktop 648 x 400, 22:137 phone
+// 350 x 260). Rings and the shop mark are one inline SVG centred in the box (ring radii from CSS per breakpoint); the crosshair lines and the labels are
+// positioned HTML, so the 12px mono labels stay 12px at any width (readable at 350px). The whole drawing is one
+// role="img" with an aria-label. No real town is named. Anchor #hours (the nav "Contact" link).
+import SectionHeading from "../SectionHeading.astro";
+import { siteConfig } from "../../../site.config.js";
+import { site } from "../../data/site.js";
+
+const { hours, hoursSummary } = siteConfig;
+// The table shows one "Monday to Friday" row, so every open day must share the same times.
+const openDays = hours.filter((h) => h.open);
+if (openDays.map((h) => h.day).join() !== "1,2,3,4,5" || new Set(openDays.map((h) => h.open + h.close)).size !== 1) {
+  throw new Error("Hours.astro: the hours table assumes Monday to Friday with one set of times; update the table.");
+}
+const closedDays = [6, 0].map((d) => hours.find((h) => h.day === d)).filter((h) => h && !h.open);
+const rows = [
+  { key: hoursSummary.weekdays, value: hoursSummary.weekdayTimes },
+  ...closedDays.map((h) => ({ key: h.label, value: "Closed" })),
+  { key: "Phone", value: site.phone.display, href: site.phone.href },
+  { key: "Address", value: site.address },
+];
+const copy = {
+  eyebrow: "VISIT",
+  title: "Hours and service area",
+  note: "We serve southern Minnesota (fictional). Not sure we cover your town? Call and a person will tell you.",
+  sample: "SAMPLE HOURS AND AREA FOR ILLUSTRATION.",
+};
+const drawingLabel =
+  "Sample service-area drawing, not to scale: the shop at the centre of two rings, 15 miles and 30 miles, " +
+  "in southern Minnesota (fictional).";
+---
+<section class="hours" id="hours" aria-labelledby="hours-title">
+  <div class="container">
+    <SectionHeading eyebrow={copy.eyebrow} title={copy.title} id="hours-title" />
+
+    <div class="hours__layout">
+      <div class="hours__col">
+        <table class="hours__table">
+          <caption class="visually-hidden">Opening hours, phone and address (sample)</caption>
+          <tbody>
+            {rows.map((r) => (
+              <tr>
+                <th scope="row">{r.key}</th>
+                <td>{r.href ? <a class="hours__link" href={r.href}>{r.value}</a> : r.value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="hours__note">{copy.note}</p>
+        <p class="hours__sample">{copy.sample}</p>
+      </div>
+
+      <div class="area" role="img" aria-label={drawingLabel}>
+        <span class="area__head area__head--left">SERVICE AREA · SHEET 3</span>
+        <span class="area__head area__head--right">SAMPLE AREA, NOT TO SCALE</span>
+        <span class="area__line area__line--h"></span>
+        <span class="area__line area__line--v"></span>
+        <svg class="area__rings" viewBox="-142 -142 284 284" width="284" height="284" focusable="false" aria-hidden="true">
+          <circle class="area__ring area__ring--outer" r="139.25" />
+          <circle class="area__ring area__ring--inner" r="69.25" />
+          <rect class="area__shop" x="-6" y="-6" width="12" height="12" />
+        </svg>
+        <span class="area__label area__label--30">30 MI</span>
+        <span class="area__label area__label--15">15 MI</span>
+        <span class="area__label area__label--shop">SHOP</span>
+        <span class="area__foot">SOUTHERN MINNESOTA (FICTIONAL)</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Phone (22:113): padding 48 / 20, header to content 24, column to drawing 32, column children 24 apart. */
+  .hours { background: var(--color-surface); padding-block: var(--space-2xl); }
+  .hours__layout { display: flex; flex-direction: column; gap: var(--space-xl); margin-top: var(--space-lg); }
+  .hours__col { display: flex; flex-direction: column; gap: var(--space-lg); min-width: 0; }
+
+  .hours__table { width: 100%; border-collapse: collapse; border-top: 1px solid var(--color-neutral); color: var(--color-ink); }
+  .hours__table tr { border-bottom: 1px solid var(--color-neutral); }
+  .hours__table th, .hours__table td { padding: var(--space-md) 0; vertical-align: middle; text-align: left; }
+  .hours__table th { width: calc(118px + var(--space-md)); padding-right: var(--space-md); font: 600 var(--text-label-field) var(--font-sans); }
+  .hours__table td { font: 400 var(--text-mono-body) var(--font-mono); }
+  /* 44px tap target without changing the row height. */
+  .hours__link { display: inline-flex; align-items: center; min-height: 44px; margin-block: -11px; color: inherit; text-underline-offset: 3px; }
+  .hours__link:hover { text-decoration-thickness: 2px; }
+
+  .hours__note { color: var(--color-muted); font: 400 var(--text-body-md) var(--font-sans); max-width: 65ch; }
+  .hours__sample {
+    color: var(--color-muted);
+    font: 500 var(--text-mono-label) var(--font-mono);
+    letter-spacing: var(--tracking-mono-label);
+  }
+
+  /* Service-area drawing. Phone geometry (22:137): 260 tall; centre 137 from the top; rings 160 / 80. */
+  .area {
+    --cy: 137px;
+    position: relative;
+    height: 260px;
+    min-width: 0;
+    overflow: hidden;
+    background: var(--color-surface);
+    border: 1px solid var(--color-neutral);
+    color: var(--color-muted);
+    font: 500 var(--text-mono-label) var(--font-mono);
+    letter-spacing: var(--tracking-mono-label);
+    white-space: nowrap;
+  }
+  .area > * { position: absolute; }
+  .area__head { top: 8px; }
+  .area__head--left { display: none; left: 30px; }
+  .area__head--right { left: 14px; }
+  .area__line { background: var(--color-neutral); }
+  .area__line--h { left: 14px; right: 14px; top: calc(var(--cy) - 1px); height: 1px; }
+  .area__line--v { left: calc(50% - 0.5px); width: 1px; top: 36px; bottom: 14px; }
+  .area__rings {
+    left: 50%;
+    top: var(--cy);
+    width: 284px;
+    height: 284px;
+    overflow: visible;
+    transform: translate(-50%, -50%);
+  }
+  /* Radii set in CSS per breakpoint (not by scaling), so the stroke and the dash pattern keep their size.
+     Strokes sit inside the frame's ring boxes: r = box / 2 - 0.75. */
+  .area__ring { fill: none; stroke: var(--color-border-field); stroke-width: 1.5px; }
+  .area__ring--outer { r: 79.25px; stroke-dasharray: 6 5; }      /* 160 box (22:141) */
+  .area__ring--inner { r: 39.25px; }                             /* 80 box (22:142) */
+  .area__shop { fill: var(--color-orange); stroke: var(--color-navy); stroke-width: 2px; }
+  .area__label { padding-inline: 4px; background: var(--color-surface); color: var(--color-ink); }
+  .area__label--30 { left: calc(50% + 5px); top: calc(var(--cy) - 88px); }   /* ring top - 8 */
+  .area__label--15 { left: calc(50% + 5px); top: calc(var(--cy) - 48px); }
+  .area__label--shop { left: 50%; transform: translateX(-50%); top: calc(var(--cy) + 13px); }
+  .area__foot { left: 50%; transform: translateX(-50%); bottom: 10px; color: var(--color-accent-text); }
+
+  @media (min-width: 768px) {
+    .hours { padding-block: 80px; }
+    .hours__layout { margin-top: 40px; }
+    .hours__table th { width: calc(170px + var(--space-md)); }
+    /* Desktop geometry (21:138): 400 tall; centre 199; rings 280 / 140; both sheet labels. */
+    .area { --cy: 199px; height: 400px; }
+    .area__ring--outer { r: 139.25px; }                          /* 280 box (21:143) */
+    .area__ring--inner { r: 69.25px; }                           /* 140 box (21:144) */
+    .area__head { top: 14px; }
+    .area__head--left { display: block; }
+    .area__head--right { left: auto; right: 30px; }
+    .area__line--v { top: 42px; bottom: 44px; }
+    .area__label--30 { top: calc(var(--cy) - 148px); }
+    .area__label--15 { top: calc(var(--cy) - 78px); }
+    .area__foot { bottom: 18px; }
+  }
+  /* Desktop (21:118): two columns, 64 apart; the drawing is 648 wide in the frame and may narrow to 464. */
+  @media (min-width: 1024px) {
+    .hours__layout { flex-direction: row; align-items: flex-start; gap: var(--space-3xl); }
+    /* Prompt 09 responsive fix: the column keeps at least 360px (it was squeezed to 232px at 1024, wrapping the
+       address one word per line); the drawing gives way first, down to its 464px minimum. 1440 is unchanged. */
+    .hours__col { flex: 1 1 0; min-width: 360px; }
+    .area { flex: 0 1 648px; min-width: 464px; }
+  }
+</style>

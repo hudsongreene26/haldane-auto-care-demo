@@ -1,0 +1,47 @@
+---
+// Alert: Figma Alert 4:779. Padding 14, gap 12, 1px border, radius 2. Mono glyph + body/md ink text.
+// Error: error-bg fill, error border and glyph "!". Success: success-bg, success border, glyph check.
+// Info: neutral fill, ink border and glyph "i".
+// Error uses role="alert" (announced at once); success and info use role="status".
+interface Props {
+  kind?: "error" | "success" | "info";
+  /** Override the live-region role; "none" for static showcase copies. */
+  role?: "alert" | "status" | "none";
+  class?: string;
+}
+const { kind = "info", role, class: className } = Astro.props;
+const glyph = { error: "!", success: "✓", info: "i" }[kind];
+const liveRole = role ?? (kind === "error" ? "alert" : "status");
+---
+<div class:list={["alert", `alert--${kind}`, className]} role={liveRole === "none" ? undefined : liveRole}>
+  <span class="alert__glyph" aria-hidden="true">{glyph}</span>
+  <div class="alert__body"><slot /></div>
+</div>
+
+<style>
+  .alert {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    padding: 14px;
+    border: 1px solid;
+    border-radius: var(--radius-sharp);
+    color: var(--color-ink);
+    font: 400 var(--text-body-md) var(--font-sans);
+  }
+  .alert__glyph {
+    flex: none;
+    min-width: 1ch;
+    font: 500 var(--text-mono-label) var(--font-mono);
+    letter-spacing: var(--tracking-mono-label);
+    line-height: 26px;   /* align with the first line of body text */
+  }
+  .alert__body { flex: 1; min-width: 0; }
+  .alert__body :global(a) { color: inherit; font-weight: 700; }
+  .alert--error { background: var(--color-error-bg); border-color: var(--color-error); }
+  .alert--error .alert__glyph { color: var(--color-error); }
+  .alert--success { background: var(--color-success-bg); border-color: var(--color-success); }
+  .alert--success .alert__glyph { color: var(--color-success); }
+  .alert--info { background: var(--color-neutral); border-color: var(--color-ink); }
+  .alert--info .alert__glyph { color: var(--color-ink); }
+</style>

@@ -1,0 +1,48 @@
+---
+// SectionHeading: mono eyebrow (mono/label) over a display/md heading, gap 12 (Figma 3:40 "SERVICES / What we work on").
+// Light grounds: eyebrow in accent-text (A8500A, 5.1:1), heading ink.
+// Dark grounds (How it works on navy): eyebrow in orange (4.8:1, 12px mono; see contrast notes), heading on-navy.
+// Optional `note` is the mono line under the heading (e.g. Reviews 21:97, sample disclaimer); same 12 gap (21:94).
+interface Props {
+  eyebrow: string;
+  title: string;
+  /** Heading level; the visual style stays display/md. */
+  level?: 2 | 3;
+  tone?: "light" | "dark";
+  note?: string;
+  id?: string;
+  class?: string;
+}
+const { eyebrow, title, level = 2, tone = "light", note, id, class: className } = Astro.props;
+const Tag = `h${level}` as "h2" | "h3";
+---
+<header class:list={["section-heading", `section-heading--${tone}`, className]}>
+  <p class="section-heading__eyebrow">{eyebrow}</p>
+  <Tag class="section-heading__title" id={id}>{title}</Tag>
+  {note && <p class="section-heading__note">{note}</p>}
+</header>
+
+<style>
+  .section-heading { display: flex; flex-direction: column; gap: var(--space-sm); }
+  .section-heading__eyebrow {
+    color: var(--color-accent-text);
+    font: 500 var(--text-mono-label) var(--font-mono);
+    letter-spacing: var(--tracking-mono-label);
+    text-transform: uppercase;
+  }
+  .section-heading__title {
+    color: var(--color-ink);
+    font: 800 var(--text-display-md) var(--font-sans);
+    letter-spacing: var(--tracking-display-md);
+    text-wrap: balance;
+  }
+  .section-heading__note {
+    color: var(--color-muted);
+    font: 500 var(--text-mono-label) var(--font-mono);
+    letter-spacing: var(--tracking-mono-label);
+    text-transform: uppercase;
+  }
+  .section-heading--dark .section-heading__eyebrow { color: var(--color-orange); }
+  .section-heading--dark .section-heading__title { color: var(--color-on-navy); }
+  .section-heading--dark .section-heading__note { color: var(--color-steel); }
+</style>

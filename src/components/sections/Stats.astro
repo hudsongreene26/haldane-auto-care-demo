@@ -1,0 +1,120 @@
+---
+// Stats: sample figures (desktop 3:16, 190 tall; phone 4:130, 285 tall). Final numbers are in the HTML (data-count holds
+// the same value). Count-up (Prompt 05): only when <html> has "motion" (JS on, motion allowed); it starts once the
+// figures are in view and no earlier than 1.4 s after navigation (storyboard 4:258). Every intermediate value keeps
+// the final digit count: missing leading digits are rendered as hidden zeros (mono, tabular figures), so the text
+// width never changes. Screen readers get the final value throughout (the counting span is aria-hidden meanwhile).
+import { stats } from "../../data/home.js";
+---
+<section class="stats" id="stats" aria-label="Sample figures">
+  <div class="container">
+    <ul class="stats__list" role="list">
+      {stats.items.map((s) => (
+        <li class="stats__item">
+          <p class="stats__figure">
+            <span class="stats__num" data-count={s.value}>{s.value}</span>
+            <span class="stats__unit">{s.unit}</span>
+          </p>
+          <p class="stats__label">{s.label}</p>
+        </li>
+      ))}
+    </ul>
+    <p class="stats__note">{stats.disclosure}</p>
+  </div>
+</section>
+<script is:inline>
+  (function () {
+    var d = document.documentElement;
+    if (!d.classList.contains("motion")) return;
+    var els = [].slice.call(document.querySelectorAll(".stats [data-count]"));
+    var items = [];
+    function show(it, n) {
+      var s = String(n), pad = it.len - s.length;
+      it.el.innerHTML = (pad > 0 ? '<span class="stats__pad">' + "0".repeat(pad) + "</span>" : "") + s;
+    }
+    function finish() {
+      items.forEach(function (it) {
+        it.el.textContent = it.final;
+        it.el.removeAttribute("aria-hidden");
+        if (it.sr) it.sr.remove();
+      });
+      items = [];
+    }
+    try {
+      els.forEach(function (el) {
+        var final = el.textContent.trim(), to = parseInt(el.getAttribute("data-count"), 10);
+        if (!(to > 0) || String(to) !== final) return;          // "0" and anything unusual stay as they are
+        var sr = document.createElement("span");
+        sr.className = "visually-hidden";
+        sr.textContent = final;
+        el.after(sr);
+        el.setAttribute("aria-hidden", "true");
+        var it = { el: el, sr: sr, to: to, final: final, len: final.length };
+        items.push(it);
+        show(it, 0);
+      });
+      if (!items.length) return;
+      var started = false;
+      var start = function () {
+        if (started) return;
+        started = true;
+        var t0 = performance.now(), dur = 700;
+        (function frame(now) {
+          try {
+            var p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+            items.forEach(function (it) { show(it, Math.round(it.to * e)); });
+            if (p < 1) requestAnimationFrame(frame); else finish();
+          } catch (err) { finish(); }
+        })(t0);
+      };
+      var io = new IntersectionObserver(function (entries) {
+        if (!entries.some(function (en) { return en.isIntersecting; })) return;
+        io.disconnect();
+        setTimeout(start, Math.max(0, 1400 - performance.now()));
+      }, { threshold: 0.5 });
+      io.observe(document.querySelector(".stats__list"));
+    } catch (err) { finish(); }
+  })();
+</script>
+
+<style>
+  .stats { position: relative; background: var(--color-page); padding-block: var(--space-lg); }
+  .stats__list { display: grid; grid-template-columns: 1fr 1fr; margin: 0; }
+  .stats__item { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-block: 14px; }
+  /* Phone 2 x 2 (4:131): top row ruled below, right column ruled left with a 16px inset. */
+  .stats__item:nth-child(-n + 2) { border-bottom: 1px solid var(--color-neutral); }
+  .stats__item:nth-child(2n) { padding-left: var(--space-md); border-left: 1px solid var(--color-neutral); }
+
+  .stats__figure { display: flex; align-items: flex-end; gap: 6px; white-space: nowrap; }
+  .stats__num {
+    color: var(--color-navy);
+    font: 500 var(--text-mono-stat) var(--font-mono);
+    letter-spacing: var(--tracking-mono-stat);
+    font-variant-numeric: tabular-nums;
+  }
+  .stats__num :global(.stats__pad) { visibility: hidden; }      /* keeps the final digit count while counting */
+  .stats__unit {
+    color: var(--color-accent-text);
+    font: 500 var(--text-mono-label) var(--font-mono);
+    letter-spacing: var(--tracking-mono-label);
+  }
+  .stats__label { color: var(--color-muted); font: 400 var(--text-body-sm) var(--font-sans); }
+  .stats__note {
+    margin-top: var(--space-sm);
+    color: var(--color-muted);
+    font: 500 var(--text-mono-label) var(--font-mono);
+    letter-spacing: var(--tracking-mono-label);
+  }
+
+  /* Desktop row of four (3:17): first cell flush, the others ruled left with a 32px inset. */
+  @media (min-width: 768px) {
+    .stats { padding-block: var(--space-lg) 40px; }
+    .stats__list { grid-template-columns: repeat(4, 1fr); }
+    .stats__item { gap: var(--space-2xs); padding-block: var(--space-xs); }
+    .stats__item:nth-child(-n + 2) { border-bottom: 0; }
+    .stats__item:nth-child(2n) { padding-left: 0; border-left: 0; }
+    .stats__item + .stats__item { padding-left: var(--space-xl); border-left: 1px solid var(--color-neutral); }
+    .stats__figure { gap: var(--space-xs); }
+    .stats__note { margin-top: var(--space-md); }
+  }
+</style>

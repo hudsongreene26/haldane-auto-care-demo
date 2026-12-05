@@ -1,0 +1,81 @@
+---
+// Field: Figma Field 1:81. Label (label/field, ink) / input (surface, radius 2, padding 12/14, body/md) / hint (body/sm, muted).
+// Default: 1px border-field outline, muted placeholder. Focus: 2px navy. Error: 2px error border, error message in error red.
+// Gap 6px. The error message is linked with aria-describedby and the input gets aria-invalid.
+interface Props {
+  id: string;
+  label: string;
+  name?: string;
+  type?: "text" | "tel" | "email" | "search";
+  value?: string;
+  placeholder?: string;
+  hint?: string;
+  error?: string;
+  required?: boolean;
+  optional?: boolean;
+  disabled?: boolean;
+  autocomplete?: string;
+  inputmode?: "text" | "tel" | "email" | "numeric" | "search";
+  maxlength?: number;
+  forceState?: "hover" | "focus";
+}
+const {
+  id, label, name = id, type = "text", value, placeholder, hint, error, required = false, optional = false,
+  disabled = false, autocomplete, inputmode, maxlength, forceState,
+} = Astro.props;
+const hintId = hint ? `${id}-hint` : undefined;
+// The error line is always in the HTML (hidden when empty) so the form script can fill it in place: scoped styles
+// apply and nothing has to be created on the fly. aria-describedby lists it only while it shows.
+const errorId = `${id}-error`;
+const describedBy = [error && errorId, hintId].filter(Boolean).join(" ") || undefined;
+---
+<div data-field={id} class:list={["field", error && "field--error", disabled && "field--disabled", forceState && `is-${forceState}`]}>
+  <label class="field__label" for={id}>{label}{optional && <span class="field__optional"> (optional)</span>}</label>
+  <input
+    class="field__input"
+    id={id}
+    name={name}
+    type={type}
+    value={value}
+    placeholder={placeholder}
+    required={required}
+    disabled={disabled}
+    autocomplete={autocomplete}
+    inputmode={inputmode}
+    maxlength={maxlength}
+    aria-invalid={error ? "true" : undefined}
+    aria-describedby={describedBy}
+  />
+  <p class="field__error" id={errorId} hidden={!error} data-field-error>{error}</p>
+  {hint && <p class="field__hint" id={hintId}>{hint}</p>}
+</div>
+
+<style>
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field__label { font: 600 var(--text-label-field) var(--font-sans); color: var(--color-ink); }
+  .field__optional { font-weight: 400; color: var(--color-muted); }
+  .field__input {
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 14px;
+    border: 1px solid var(--color-border-field);
+    border-radius: var(--radius-sharp);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font: 400 var(--text-body-md) var(--font-sans);
+  }
+  /* Keep the box size steady when the border goes from 1px to 2px. */
+  .field__input:hover, .is-hover .field__input { border-color: var(--color-ink); }
+  .field__input:focus, .is-focus .field__input {
+    outline: none;
+    border: 2px solid var(--color-navy);
+    padding: 11px 13px;
+  }
+  .field__input::placeholder { color: var(--color-muted); opacity: 1; }
+  .field--error .field__input { border: 2px solid var(--color-error); padding: 11px 13px; }
+  .field--error .field__input:focus { border-color: var(--color-error); box-shadow: 0 0 0 2px var(--color-error-bg); }
+  .field--error .field__hint { display: none; }
+  .field__hint { font: 400 var(--text-body-sm) var(--font-sans); color: var(--color-muted); }
+  .field__error { font: 400 var(--text-body-sm) var(--font-sans); color: var(--color-error); }
+  .field--disabled .field__input { background: var(--color-page); border-color: var(--color-neutral); color: var(--color-muted); cursor: not-allowed; }
+</style>

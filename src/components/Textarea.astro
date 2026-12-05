@@ -1,0 +1,80 @@
+---
+// Textarea: Figma Textarea 4:801. Same anatomy as Field; box 96px tall, padding 14. Hint is a live counter "0 of 500".
+// Default: 1px border-field. Error: 2px error border and error message. Focus (derived from Field): 2px navy.
+interface Props {
+  id: string;
+  label: string;
+  name?: string;
+  value?: string;
+  placeholder?: string;
+  hint?: string;
+  error?: string;
+  optional?: boolean;
+  disabled?: boolean;
+  maxlength?: number;
+  /** Show the "n of max" counter as the hint (updates with JS). */
+  counter?: boolean;
+  forceState?: "hover" | "focus";
+}
+const {
+  id, label, name = id, value = "", placeholder, hint, error, optional = false, disabled = false,
+  maxlength, counter = false, forceState,
+} = Astro.props;
+const hintText = counter && maxlength ? `${value.length} of ${maxlength}` : hint;
+const hintId = hintText ? `${id}-hint` : undefined;
+const errorId = `${id}-error`;   // always rendered (hidden when empty) so the form script can fill it in place
+const describedBy = [error && errorId, hintId].filter(Boolean).join(" ") || undefined;
+---
+<div data-field={id} class:list={["textarea", error && "textarea--error", forceState && `is-${forceState}`]} data-textarea>
+  <label class="textarea__label" for={id}>{label}{optional && <span class="textarea__optional"> (optional)</span>}</label>
+  <textarea
+    class="textarea__input"
+    id={id}
+    name={name}
+    placeholder={placeholder}
+    disabled={disabled}
+    maxlength={maxlength}
+    data-max={maxlength}
+    aria-invalid={error ? "true" : undefined}
+    aria-describedby={describedBy}
+  >{value}</textarea>
+  <p class="textarea__error" id={errorId} hidden={!error} data-field-error>{error}</p>
+  {hintText && <p class="textarea__hint" id={hintId} data-counter={counter ? "" : undefined} aria-live={counter ? "polite" : undefined}>{hintText}</p>}
+</div>
+
+<script>
+  // Live "n of max" counter.
+  document.querySelectorAll<HTMLElement>("[data-textarea]").forEach((wrap) => {
+    const ta = wrap.querySelector<HTMLTextAreaElement>("textarea");
+    const out = wrap.querySelector<HTMLElement>("[data-counter]");
+    const max = Number(ta?.dataset.max);
+    if (!ta || !out || !max) return;
+    const update = () => { out.textContent = `${ta.value.length} of ${max}`; };
+    ta.addEventListener("input", update);
+    update();   // values restored by the browser (back/forward cache) or set by a script before this ran
+  });
+</script>
+
+<style>
+  .textarea { display: flex; flex-direction: column; gap: 6px; }
+  .textarea__label { font: 600 var(--text-label-field) var(--font-sans); color: var(--color-ink); }
+  .textarea__optional { font-weight: 400; color: var(--color-muted); }
+  .textarea__input {
+    width: 100%;
+    min-height: 96px;
+    padding: 14px;
+    border: 1px solid var(--color-border-field);
+    border-radius: var(--radius-sharp);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font: 400 var(--text-body-md) var(--font-sans);
+    resize: vertical;
+  }
+  .textarea__input::placeholder { color: var(--color-muted); opacity: 1; }
+  .textarea__input:hover, .is-hover .textarea__input { border-color: var(--color-ink); }
+  .textarea__input:focus, .is-focus .textarea__input { outline: none; border: 2px solid var(--color-navy); padding: 13px; }
+  .textarea--error .textarea__input { border: 2px solid var(--color-error); padding: 13px; }
+  .textarea__hint { font: 400 var(--text-body-sm) var(--font-sans); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+  .textarea__error { font: 400 var(--text-body-sm) var(--font-sans); color: var(--color-error); }
+  .textarea__input:disabled { background: var(--color-page); border-color: var(--color-neutral); color: var(--color-muted); cursor: not-allowed; }
+</style>

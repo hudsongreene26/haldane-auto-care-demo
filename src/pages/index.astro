@@ -1,0 +1,34 @@
+---
+// Home. Hero and Stats (Prompt 02); Services, How it works, About, Reviews (Prompt 03); FAQ, Hours, CTA band (Prompt 04).
+// Order follows the approved frames. All sections are static; FAQ search and the modules come in later prompts.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Hero from "../components/sections/Hero.astro";
+import Stats from "../components/sections/Stats.astro";
+import Services from "../components/sections/Services.astro";
+import Process from "../components/sections/Process.astro";
+import About from "../components/sections/About.astro";
+import Reviews from "../components/sections/Reviews.astro";
+import Faq from "../components/sections/Faq.astro";
+import Hours from "../components/sections/Hours.astro";
+import CtaBand from "../components/sections/CtaBand.astro";
+import { site } from "../data/site.js";
+import { homeJsonLd } from "../lib/structured-data.js";
+// Structured data (Prompt 10): demo only; a live client site replaces it with confirmed facts (src/lib/structured-data.js).
+const jsonLd = JSON.stringify(homeJsonLd(site.name)).replace(/</g, "\\u003c");
+---
+<BaseLayout
+  title={`${site.name} | Auto repair (fictional demo)`}
+  description={`${site.name} is a fictional auto repair shop, built as a portfolio demo. Request a sample appointment or search the FAQ; nothing is sent to a real business.`}
+  blueprint
+>
+  <script slot="head" type="application/ld+json" is:inline set:html={jsonLd} />
+  <Hero />
+  <Stats />
+  <Services />
+  <Process />
+  <About />
+  <Reviews />
+  <Faq />
+  <Hours />
+  <CtaBand />
+</BaseLayout>

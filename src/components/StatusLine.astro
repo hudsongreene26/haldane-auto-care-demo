@@ -1,0 +1,64 @@
+---
+// StatusLine: top bar status (desktop 2:37, phone 4:53). 8px dot + mono/label text in on-navy.
+// The HTML carries the static weekly-hours line (STATIC_STATUS), so JS off is never wrong. With JS, the script below
+// runs getStatus(new Date()) from src/lib/hours.js (site.config.js hours, America/Chicago) on load and every 60 s
+// and swaps in "OPEN NOW · CLOSES 5:30 PM TODAY" / "CLOSED · OPENS ...". Same text on phone and desktop; the bar's
+// height is fixed by the top bar and the text never wraps, so the swap shifts nothing.
+// Dot: green (success) when open; neutral grey (steel) when closed or static. `preview` renders a fixed state for
+// /scaffold-check and is not live.
+import { getStatus, STATIC_STATUS } from "../lib/hours.js";
+
+interface Props {
+  /** Showcase only: render the open or closed state for a fixed time (not live). */
+  preview?: "open" | "closed";
+}
+const { preview } = Astro.props;
+
+let state: "open" | "closed" | "static" = "static";
+let text = STATIC_STATUS;
+if (preview) {
+  // Fixed sample times in the shop's zone: Monday 10:00 (open) and Saturday 10:00 (closed), 2026-11-30 / 2026-12-05.
+  const s = getStatus(preview === "open" ? new Date("2026-11-30T16:00:00Z") : new Date("2026-12-05T16:00:00Z"));
+  state = s.state;
+  text = s.text;
+}
+---
+<p class:list={["status", `status--${state}`]} data-status-line={preview ? undefined : "live"}>
+  <span class="status__dot" aria-hidden="true"></span>
+  <span class="status__text" data-status-text>{text}</span>
+</p>
+
+<script>
+  import { getStatus } from "../lib/hours.js";
+  const line = document.querySelector<HTMLElement>('[data-status-line="live"]');
+  const out = line?.querySelector<HTMLElement>("[data-status-text]");
+  if (line && out) {
+    const update = () => {
+      const { state, text } = getStatus(new Date());
+      if (out.textContent !== text) out.textContent = text;
+      line.classList.remove("status--static", "status--open", "status--closed");
+      line.classList.add(`status--${state}`);
+    };
+    update();
+    setInterval(update, 60_000);
+  }
+</script>
+
+<style>
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;                                   /* phone 4:53 */
+    margin: 0;
+    color: var(--color-on-navy);
+    font: 500 var(--text-mono-label) var(--font-mono);
+    letter-spacing: var(--tracking-mono-label);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .status__dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--color-steel); }
+  .status--open .status__dot { background: var(--color-success); box-shadow: 0 0 0 2px rgb(30 122 77 / 0.35); }
+  @media (min-width: 768px) {
+    .status { gap: 10px; }                      /* desktop 2:37 */
+  }
+</style>

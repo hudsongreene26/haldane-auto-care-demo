@@ -1,0 +1,34 @@
+---
+// CarSchematic: our own linework (design/exports/car-schematic.svg, Figma hero 2:58 desktop / 4:68 phone), inlined
+// so a later prompt can animate it (clip-path wipe, left to right) and style strokes with CSS.
+// The source file is copied unchanged into src/assets/; only accessibility attributes are added to the root here.
+// Labeled "SAMPLE DRAWING, NOT TO SCALE" (imagery table in CLAUDE.md).
+import raw from "../assets/car-schematic.svg?raw";
+
+interface Props {
+  /** Show the sample label under the drawing. */
+  caption?: boolean;
+  class?: string;
+}
+const { caption = true, class: className } = Astro.props;
+const label = "Sample line drawing of a car, side view, not to scale";
+const svg = raw.replace("<svg ", `<svg role="img" aria-label="${label}" focusable="false" `);
+---
+<figure class:list={["schematic", className]} data-car-schematic>
+  <div class="schematic__drawing" set:html={svg} />
+  {caption && <figcaption class="schematic__caption">SAMPLE DRAWING, NOT TO SCALE</figcaption>}
+</figure>
+
+<style>
+  .schematic { margin: 0; }
+  .schematic__drawing :global(svg) { width: 100%; height: auto; max-width: 760px; margin-inline: auto; }
+  /* Keep the 1.5px line weight at every size, as the phone frame does (4:68 is the 760px drawing at 350px). */
+  .schematic__drawing :global(svg *) { vector-effect: non-scaling-stroke; }
+  .schematic__caption {
+    margin-top: var(--space-xs);
+    color: var(--color-steel);
+    font: 500 var(--text-mono-label) var(--font-mono);
+    letter-spacing: var(--tracking-mono-label);
+    text-align: center;
+  }
+</style>

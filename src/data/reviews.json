@@ -1,0 +1,20 @@
+[
+  {
+    "id": "estimate-matched",
+    "sample": true,
+    "quote": "They called before doing anything extra, and the final bill matched the estimate.",
+    "attribution": "CUSTOMER NAME · VEHICLE (SAMPLE)"
+  },
+  {
+    "id": "booked-in-a-minute",
+    "sample": true,
+    "quote": "I booked a time in about a minute and the car was ready when they said.",
+    "attribution": "CUSTOMER NAME · VEHICLE (SAMPLE)"
+  },
+  {
+    "id": "plain-english",
+    "sample": true,
+    "quote": "They explained the check-engine light in plain English and showed me the list.",
+    "attribution": "CUSTOMER NAME · VEHICLE (SAMPLE)"
+  }
+]

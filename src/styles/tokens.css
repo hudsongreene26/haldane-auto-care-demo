@@ -1,0 +1,62 @@
+/* P2 Haldane Auto Care: design tokens.
+   Source of truth: Figma file 2YnwVwYNIhGKWkPGRJ8lsi, variables (collections Color, Spacing, Radius; WEB code syntax)
+   and text styles. Read with get_variable_defs on 2:2 (Home desktop), 4:18 (Home phone), 5:179 (details step),
+   1:65 (Button), 4:779 (Alert) on 2026-11-29 and compared with design/exports/tokens.css (2026-11-25): no value differs.
+   Change Figma first, then update this file. Derived values (hover, focus) live in global.css, not here. */
+:root {
+  /* Color (Figma variable names in comments) */
+  --color-page: #F4F7FA;         /* color/page */
+  --color-surface: #FFFFFF;      /* color/surface: cards and fields */
+  --color-ink: #0E1B2C;          /* color/ink: text on light; text on orange buttons */
+  --color-navy: #12294A;         /* color/navy: hero, dark bands, selected chip/day, secondary button */
+  --color-deep-ink: #0A1424;     /* color/deep-ink: top bar, footer, phone call bar */
+  --color-orange: #E07A1F;       /* color/orange: accent FILL only (ink text on top); text only on navy/deep-ink at 14px bold+ */
+  --color-accent-text: #A8500A;  /* color/accent-text: small accent text on light (eyebrows) */
+  --color-neutral: #D5DEE8;      /* color/neutral: hairlines, chip/day borders, info alert fill, full day */
+  --color-muted: #4A5B70;        /* color/muted: secondary text on light */
+  --color-steel: #8FA3BA;        /* color/steel: secondary text on navy only */
+  --color-on-navy: #F4F7FA;      /* color/on-navy */
+  --color-border-field: #72869E; /* color/border-field: Field and Textarea default outline */
+  --color-grid-line: #1F3A63;    /* color/grid-line: blueprint grid, title-block cells (decorative) */
+  --color-success: #1E7A4D;      /* color/success */
+  --color-success-bg: #E3F3EA;   /* color/success-bg */
+  --color-error: #B3261E;        /* color/error */
+  --color-error-bg: #FBEAE8;     /* color/error-bg */
+
+  /* Spacing (collection Spacing, 10) */
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+  --space-4xl: 96px;
+  --space-5xl: 128px;
+
+  /* Radius (collection Radius, 3): sharp, drafted */
+  --radius-sharp: 2px;
+  --radius-card: 4px;
+  --radius-pill: 999px;
+
+  /* Type families (self-hosted WOFF2, see global.css) */
+  --font-sans: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;  /* 400, 600, 700, 800 */
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace; /* 400, 500 */
+
+  /* Text styles: size/line-height for the `font` shorthand, plus tracking.
+     Figma letterSpacing is in percent: -2 = -0.02em, 8 = 0.08em. */
+  --text-display-xl: 72px/76px;  --tracking-display-xl: -0.02em;  /* display/xl  Manrope 800 */
+  --text-display-lg: 56px/60px;  --tracking-display-lg: -0.015em; /* display/lg  Manrope 800 */
+  --text-display-md: 40px/46px;  --tracking-display-md: -0.01em;  /* display/md  Manrope 800 */
+  --text-heading-sm: 24px/32px;                                   /* heading/sm  Manrope 700 */
+  --text-heading-xs: 18px/26px;                                   /* heading/xs  Manrope 700 */
+  --text-body-lg: 18px/28px;                                      /* body/lg     Manrope 400 */
+  --text-body-md: 16px/26px;                                      /* body/md     Manrope 400 */
+  --text-body-sm: 14px/22px;                                      /* body/sm     Manrope 400 */
+  --text-label-button: 16px/20px;                                 /* label/button Manrope 700 */
+  --text-label-field: 14px/20px;                                  /* label/field  Manrope 600 */
+  --text-mono-label: 12px/16px;  --tracking-mono-label: 0.08em;   /* mono/label  Plex Mono 500, uppercase */
+  --text-mono-body: 14px/22px;                                    /* mono/body   Plex Mono 400 */
+  --text-mono-stat: 48px/52px;   --tracking-mono-stat: -0.01em;   /* mono/stat   Plex Mono 500, tabular figures */
+}

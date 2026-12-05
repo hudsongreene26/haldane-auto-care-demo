@@ -1,0 +1,81 @@
+{
+  "_note": "Verified FAQ facts for the searchable FAQ (demo). Every answer comes from the Figma frames or the brief (CLAUDE.md); 'source' says which. Unknown facts send people to the phone. No AI answers in this build. Demo answers are labeled.",
+  "noMatch": "We do not have an answer for that. Call (507) 555-0177 or request an appointment.",
+  "items": [
+    {
+      "id": "need-appointment",
+      "question": "Do I need an appointment?",
+      "answer": "No, but booking a time means your car is looked at sooner. Walk-ins are taken as the schedule allows.",
+      "keywords": ["appointment", "walk-in", "walk in", "book", "booking"],
+      "featured": true,
+      "source": "Figma FAQ 3:114 / 4:220"
+    },
+    {
+      "id": "hear-back",
+      "question": "How will I hear back after I request a time?",
+      "questionShort": "How will I hear back?",
+      "answer": "A person calls or texts to confirm and ask any questions. A request is not a booking until we confirm it.",
+      "keywords": ["confirm", "call", "text", "request", "reply", "hear back"],
+      "featured": true,
+      "source": "Figma FAQ 3:117 (question); answer from How it works 3:90 and the brief (requests, not live scheduling; the shop confirms)"
+    },
+    {
+      "id": "every-make",
+      "question": "Do you work on every make?",
+      "answer": "Call (507) 555-0177 and tell us the year, make and model. A person will tell you if we can work on it.",
+      "keywords": ["make", "model", "brand", "vehicle", "car", "truck"],
+      "featured": true,
+      "source": "Figma FAQ 3:121 (question); answer not in the brief, so it sends people to the phone"
+    },
+    {
+      "id": "hours",
+      "question": "What are your hours?",
+      "answer": "Monday to Friday, 7:30 AM to 5:30 PM. Closed Saturday and Sunday. (Sample hours.)",
+      "keywords": ["hours", "open", "close", "closed", "weekend", "saturday", "sunday", "time"],
+      "featured": true,
+      "source": "Figma FAQ 3:125 (question); answer from site.config.js hours (brief Facts)"
+    },
+    {
+      "id": "brakes-same-day",
+      "question": "Do you do brake work the same day?",
+      "answer": "Often, if you book a morning time. Call to check the schedule. (Demo answer.)",
+      "keywords": ["brake", "brakes", "same day", "today", "pads", "rotors"],
+      "source": "Figma FAQ results 6:274 / 6:275"
+    },
+    {
+      "id": "brakes-cost",
+      "question": "How will I know what brake work costs?",
+      "answer": "We call you with a written quote before any work starts. (Demo answer.)",
+      "keywords": ["brake", "brakes", "cost", "price", "quote", "estimate"],
+      "source": "Figma FAQ results 6:277 / 6:278"
+    },
+    {
+      "id": "extra-work",
+      "question": "Will you do extra work without asking?",
+      "answer": "No. We call and get a yes before any extra work.",
+      "keywords": ["extra", "additional", "surprise", "approve", "permission", "estimate"],
+      "source": "Figma About spec row 21:69 and How it works 3:95"
+    },
+    {
+      "id": "phone",
+      "question": "What is your phone number?",
+      "answer": "(507) 555-0177. This is a demo number.",
+      "keywords": ["phone", "call", "number", "contact"],
+      "source": "Brief Facts (555 number)"
+    },
+    {
+      "id": "where",
+      "question": "Where are you?",
+      "answer": "Southern Minnesota (fictional). Not sure we cover your town? Call and a person will tell you.",
+      "keywords": ["where", "address", "location", "area", "town", "minnesota"],
+      "source": "Brief Facts; Figma Hours note 21:136"
+    },
+    {
+      "id": "real-shop",
+      "question": "Is Haldane Auto Care a real shop?",
+      "answer": "No. This is a demo site created by NorthStar Digital Solutions. Haldane Auto Care is a fictional business, and nothing is sent to a real business.",
+      "keywords": ["real", "demo", "fake", "fictional"],
+      "source": "Brief demo-mode rules"
+    }
+  ]
+}

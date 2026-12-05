@@ -1,0 +1,75 @@
+---
+// Footer as a drawing title block (desktop 3:134, phone 4:239). Deep-ink ground, padding 48 / 64.
+// Desktop: five equal cells in a row (SHOP, AREA, PHONE, HOURS, SHEET), each with its own 1px grid-line border (so
+// neighbours read as a 2px rule, as in 3:135), padding 16, gap 6: mono/label key in steel over a body/md value in
+// on-navy. Phone: stacked cells, padding 14, gap 4, AREA left out (as in 4:239).
+// Values keep the frames' spacing: HOURS "Mon-Fri  7:30 AM - 5:30 PM" (two spaces, both frames), SHEET
+// "1 OF 1  ·  REV A" on desktop (3:150) and "1 OF 1 · REV A" on phone (4:251); white-space: pre-wrap keeps them.
+// Under the block: the demo disclosure (body/sm, steel). Hours come from site.config.js.
+// Prompt 04 footer check: phone cell padding 15 -> 14 (cells were 2px taller than 4:239); desktop cells no longer
+// share a collapsed border; the double spaces above restored.
+import { site } from "../data/site.js";
+
+const cells = [
+  { key: "SHOP", value: site.name },
+  { key: "AREA", value: site.area, desktopOnly: true },
+  { key: "PHONE", value: site.phone.display, href: site.phone.href },
+  { key: "HOURS", value: site.hoursSummary.footer.replace(" ", "  ") },
+  { key: "SHEET", value: "1 OF 1  ·  REV A", valuePhone: "1 OF 1 · REV A" },
+];
+---
+<footer class="site-footer on-dark">
+  <div class="container">
+    <dl class="titleblock">
+      {cells.map((c) => (
+        <div class:list={["titleblock__cell", c.desktopOnly && "titleblock__cell--wide"]}>
+          <dt>{c.key}</dt>
+          <dd>{c.href ? <a href={c.href}>{c.value}</a> : c.valuePhone ? <><span class="titleblock__wide">{c.value}</span><span class="titleblock__narrow">{c.valuePhone}</span></> : c.value}</dd>
+        </div>
+      ))}
+    </dl>
+    <p class="site-footer__disclosure">{site.footerDisclosure}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--color-deep-ink); color: var(--color-on-navy); padding-block: var(--space-xl); }
+  .titleblock { display: flex; flex-direction: column; gap: var(--space-md); margin: 0; }
+  .titleblock__cell {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px;
+    border: 1px solid var(--color-grid-line);
+  }
+  .titleblock__cell--wide { display: none; }
+  .titleblock dt {
+    color: var(--color-steel);
+    font: 500 var(--text-mono-label) var(--font-mono);
+    letter-spacing: var(--tracking-mono-label);
+  }
+  .titleblock dd { margin: 0; font: 400 var(--text-body-md) var(--font-sans); white-space: pre-wrap; }
+  .titleblock__wide { display: none; }
+  .titleblock dd a { color: inherit; text-decoration: none; }
+  .titleblock dd a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .site-footer__disclosure {
+    margin-top: var(--space-md);
+    color: var(--color-steel);
+    font: 400 var(--text-body-sm) var(--font-sans);
+  }
+
+  @media (min-width: 1024px) {
+    .site-footer { padding-block: var(--space-2xl); }
+    .titleblock { flex-direction: row; gap: 0; }
+    .titleblock__cell, .titleblock__cell--wide { display: flex; flex: 1 1 0; min-width: 0; gap: 6px; padding: var(--space-md); }
+    .titleblock__wide { display: inline; }
+    .titleblock__narrow { display: none; }
+    .site-footer__disclosure { margin-top: var(--space-lg); }
+  }
+  /* Wide desktop: a cell never shrinks below its one-line value, so "Southern Minnesota (fictional)" stays on one
+     line as in 3:141 even when a classic scrollbar takes 15-17px (equal cells would be 259px, 3px too narrow).
+     Below 1360px the values may wrap to two lines. */
+  @media (min-width: 1360px) {
+    .titleblock__cell, .titleblock__cell--wide { flex: 1 1 0; min-width: max-content; }
+  }
+</style>

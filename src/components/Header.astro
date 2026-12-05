@@ -1,0 +1,176 @@
+---
+// Header: top status bar + nav, on the navy hero ground.
+// Top bar (desktop 2:36, 36px, padding 0 64; phone 4:52, 32px): deep-ink, StatusLine left, "CALL (507) 555-0177" right
+// (desktop only; phones have the sticky call bar).
+// Nav (desktop 2:41, 84px; phone 4:56, 64px): Logo | links (label/field, on-navy, gap 36) + small primary "Book appointment".
+// Below 1024px: Logo | menu button (46x42, grid-line border, three 20x2 bars) that opens a panel with the same links.
+// No JS: the menu button is hidden and the links wrap in a row under the logo, so the page stays usable.
+import Logo from "./Logo.astro";
+import Button from "./Button.astro";
+import StatusLine from "./StatusLine.astro";
+import { site } from "../data/site.js";
+
+interface Props {
+  /** Sit on the hero's blueprint ground (transparent nav, grid shows through, as in 2:3 / 4:19). */
+  onBlueprint?: boolean;
+}
+const { onBlueprint = false } = Astro.props;
+---
+<header class:list={["site-header on-dark", onBlueprint && "site-header--blueprint"]}>
+  <div class="topbar">
+    <div class="topbar__inner container">
+      <StatusLine />
+      <a class="topbar__phone" href={site.phone.href}>CALL {site.phone.display}</a>
+    </div>
+  </div>
+
+  <nav class="nav container" aria-label="Main">
+    {/* Name from the visible wordmark plus a hidden ", home" (Prompt 10): an aria-label that differs from the visible
+        text fails WCAG 2.5.3 label-in-name (Lighthouse label-content-name-mismatch). Looks the same. */}
+    <a class="nav__brand" href="/"><Logo /><span class="visually-hidden">, home</span></a>
+
+    <ul class="nav__links" role="list">
+      {site.nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+      <li><Button href={site.primaryCta.href} size="small">{site.primaryCta.label}</Button></li>
+    </ul>
+
+    <button class="nav__menu" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>
+      <span class="visually-hidden" data-menu-label>Menu</span>
+      <span class="nav__bars" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
+  </nav>
+
+  <div class="menu container" id="site-menu" data-menu hidden>
+    <ul class="menu__links" role="list">
+      {site.nav.map((item) => <li><a href={item.href} data-menu-link>{item.label}</a></li>)}
+    </ul>
+    <div class="menu__actions">
+      <Button href={site.primaryCta.href} block data-menu-link>{site.primaryCta.label}</Button>
+      <Button href={site.phone.href} variant="ghost-on-dark" block>Call {site.phone.display}</Button>
+    </div>
+  </div>
+</header>
+
+<script>
+  // Phone menu disclosure: toggle, close on link click, Escape, or a click outside.
+  const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+  const menu = document.querySelector<HTMLElement>("[data-menu]");
+  const label = document.querySelector<HTMLElement>("[data-menu-label]");
+  if (toggle && menu) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute("aria-expanded", String(open));
+      if (label) label.textContent = open ? "Close menu" : "Menu";
+      menu.hidden = !open;
+    };
+    toggle.addEventListener("click", () => setOpen(menu.hidden));
+    menu.querySelectorAll("[data-menu-link]").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !menu.hidden) { setOpen(false); toggle.focus(); }
+    });
+    document.addEventListener("click", (e) => {
+      const t = e.target as Node;
+      if (!menu.hidden && !menu.contains(t) && !toggle.contains(t)) setOpen(false);
+    });
+  }
+</script>
+
+<style>
+  .site-header { position: relative; z-index: 50; background: var(--color-navy); color: var(--color-on-navy); }
+  .site-header--blueprint { background: transparent; }
+  /* No JS: the links row makes the header taller than --header-h, so give it its own ground. */
+  :global(.no-js) .site-header--blueprint { background: var(--color-navy); }
+
+  .topbar { background: var(--color-deep-ink); }
+  .topbar__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    height: 32px;
+  }
+  .topbar__phone {
+    display: none;
+    color: var(--color-on-navy);
+    font: 500 var(--text-mono-label) var(--font-mono);
+    letter-spacing: var(--tracking-mono-label);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .topbar__phone:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    height: 64px;
+  }
+  .nav__brand { display: inline-flex; padding-block: var(--space-xs); text-decoration: none; }
+  /* Hover (Prompt 09 audit: the logo link had none): the wordmark underlines, like the FAQ questions and nav links. */
+  .nav__brand:hover :global(.logo__main) { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .nav__links { display: none; }
+
+  .nav__menu {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 46px;
+    height: 44px;
+    padding: 12px;
+    border: 1px solid var(--color-grid-line);
+    border-radius: var(--radius-sharp);
+    background: transparent;
+    cursor: pointer;
+  }
+  .nav__menu:hover { border-color: var(--color-steel); }
+  .nav__bars { display: flex; flex-direction: column; gap: 5px; }
+  .nav__bars span { display: block; width: 20px; height: 2px; background: var(--color-on-navy); }
+  .nav__menu[aria-expanded="true"] .nav__bars span:nth-child(2) { opacity: 0; }
+
+  /* Open menu overlays the page below the header (no layout shift), on a navy panel. */
+  .menu {
+    position: absolute;
+    inset: 100% 0 auto 0;
+    max-width: none;
+    padding-block: var(--space-xs) var(--space-lg);
+    background: var(--color-navy);
+    border-bottom: 1px solid var(--color-grid-line);
+  }
+  .menu__links { display: flex; flex-direction: column; margin: 0 0 var(--space-lg); }
+  .menu__links a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    border-bottom: 1px solid var(--color-grid-line);
+    color: var(--color-on-navy);
+    font: 700 var(--text-heading-xs) var(--font-sans);
+    text-decoration: none;
+  }
+  .menu__actions { display: flex; flex-direction: column; gap: var(--space-sm); }
+
+  /* No JS: no menu button; links wrap in a row under the logo. */
+  :global(.no-js) .nav__menu { display: none; }
+  :global(.no-js) .menu, :global(.no-js) .menu[hidden] { display: block !important; position: static; border: 0; background: transparent; }
+  :global(.no-js) .menu__links { flex-flow: row wrap; gap: 0 var(--space-lg); margin-bottom: var(--space-sm); }
+  :global(.no-js) .menu__links a { border: 0; font: 600 var(--text-label-field) var(--font-sans); }
+  :global(.no-js) .menu__actions { display: none; }
+
+  @media (min-width: 768px) {
+    .topbar__inner { height: 36px; }
+    .topbar__phone { display: inline; }
+  }
+  @media (min-width: 1024px) {
+    .nav { height: 84px; }
+    .nav__links { display: flex; align-items: center; gap: 36px; margin: 0; }
+    .nav__links a:not(:global(.btn)) {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: var(--color-on-navy);
+      font: 600 var(--text-label-field) var(--font-sans);
+      text-decoration: none;
+    }
+    .nav__links a:not(:global(.btn)):hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-color: var(--color-orange); }
+    .nav__menu, .menu, :global(.no-js) .menu, :global(.no-js) .menu[hidden] { display: none !important; }
+  }
+</style>

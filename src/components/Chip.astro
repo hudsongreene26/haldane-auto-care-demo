@@ -1,0 +1,106 @@
+---
+// Chip: Figma Chip 1:86 (Default: surface fill, neutral border, ink text; Selected: navy fill and border, on-navy text).
+// label/field type (Manrope 600 14/20), padding 8/14, radius 2. Figma height 38px; the hit area is 44px.
+// Semantics: a real radio or checkbox inside a <label> (picker concern, day and time groups), or a toggle button.
+// Unavailable slots (Modules 5:119) are struck through and disabled.
+interface Props {
+  label: string;
+  /** "radio" / "checkbox": native input inside a label. "button": toggle with aria-pressed. */
+  kind?: "radio" | "checkbox" | "button";
+  name?: string;
+  value?: string;
+  checked?: boolean;
+  disabled?: boolean;
+  /** Taken time slot: struck-through label, disabled input. */
+  unavailable?: boolean;
+  forceState?: "hover" | "focus";
+  class?: string;
+}
+const {
+  label,
+  kind = "radio",
+  name,
+  value = label,
+  checked = false,
+  disabled = false,
+  unavailable = false,
+  forceState,
+  class: className,
+} = Astro.props;
+const off = disabled || unavailable;
+const classes = ["chip", forceState && `is-${forceState}`, unavailable && "chip--unavailable", className];
+---
+{kind === "button" ? (
+  <button type="button" class:list={classes} aria-pressed={checked ? "true" : "false"} disabled={off}>
+    <span class="chip__face">{label}</span>
+  </button>
+) : (
+  <label class:list={classes}>
+    <input class="chip__input" type={kind} name={name} value={value} checked={checked} disabled={off} />
+    <span class="chip__face">
+      {label}{unavailable && <span class="visually-hidden"> (taken)</span>}
+    </span>
+  </label>
+)}
+
+<style>
+  .chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;                 /* 44px tap target; the face keeps the 38px Figma size */
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .chip__input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+  .chip__face {
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    padding: var(--space-xs) 14px;
+    border: 1px solid var(--color-neutral);
+    border-radius: var(--radius-sharp);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font: 600 var(--text-label-field) var(--font-sans);
+    white-space: nowrap;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  /* Hover (derived): ink border so the change is visible without a fill */
+  .chip:hover .chip__face, .chip.is-hover .chip__face { border-color: var(--color-ink); }
+
+  /* Selected */
+  .chip__input:checked + .chip__face,
+  .chip[aria-pressed="true"] .chip__face {
+    background: var(--color-navy);
+    border-color: var(--color-navy);
+    color: var(--color-on-navy);
+  }
+
+  /* Focus: ring on the visible face */
+  .chip__input:focus-visible + .chip__face,
+  button.chip:focus-visible .chip__face,
+  .chip.is-focus .chip__face {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+  button.chip:focus-visible { outline: none; }
+
+  /* Disabled / unavailable */
+  .chip:has(.chip__input:disabled), button.chip:disabled { cursor: not-allowed; }
+  .chip__input:disabled + .chip__face, button.chip:disabled .chip__face {
+    background: var(--color-page);
+    color: var(--color-muted);
+  }
+  .chip--unavailable .chip__face { text-decoration: line-through; }
+  .chip:has(.chip__input:disabled):hover .chip__face { border-color: var(--color-neutral); }
+</style>

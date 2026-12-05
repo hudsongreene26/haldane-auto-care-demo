@@ -1,0 +1,41 @@
+---
+// CTA band: STATIC (Prompt 04). Figma desktop 3:127 (253 tall), phone 4:233 (311 tall).
+// Orange ground, ink heading (5.75:1), Secondary (navy, on-navy text) and Outline (ink) buttons from Button.astro.
+// "Request an appointment" goes to the hero work-order card (#book, which takes focus: tabindex="-1" on the form,
+// so the fragment link moves keyboard focus there even with JS off). "Call" is a tel: link.
+import Button from "../Button.astro";
+import { site } from "../../data/site.js";
+---
+<section class="cta" id="cta" aria-labelledby="cta-title">
+  <div class="container cta__inner">
+    <h2 class="cta__title" id="cta-title">Need it looked at today?</h2>
+    <div class="cta__actions">
+      <Button href="#book" variant="secondary">Request an appointment</Button>
+      <Button href={site.phone.href} variant="outline">Call {site.phone.display}</Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Phone (4:233): padding 40 / 20, gap 16, full-width stacked buttons. */
+  .cta { background: var(--color-orange); color: var(--color-ink); padding-block: 40px; }
+  .cta__inner { display: flex; flex-direction: column; align-items: center; gap: var(--space-md); }
+  .cta__title {
+    color: var(--color-ink);
+    font: 800 var(--text-display-md) var(--font-sans);
+    letter-spacing: var(--tracking-display-md);
+    text-align: center;
+    text-wrap: balance;
+  }
+  .cta__actions { display: flex; flex-direction: column; gap: var(--space-md); width: 100%; }
+  .cta__actions :global(.btn) { width: 100%; }
+  /* Focus ring: navy on orange (about 4.8:1), the global light-ground ring. */
+
+  /* Desktop (3:127): padding 64, gap 24, buttons side by side and centred. */
+  @media (min-width: 768px) {
+    .cta { padding-block: var(--space-3xl); }
+    .cta__inner { gap: var(--space-lg); }
+    .cta__actions { flex-direction: row; justify-content: center; width: auto; }
+    .cta__actions :global(.btn) { width: auto; }
+  }
+</style>

@@ -1,0 +1,41 @@
+---
+// Privacy (demo draft), linked from the appointment form's privacy note (Prompt 07). noindex like every page
+// (BaseLayout meta + public/_headers). Text from Prompt 07; a person must review it before any real use.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/Button.astro";
+import { site } from "../data/site.js";
+---
+<BaseLayout title={`Privacy (demo draft) | ${site.name}`} description="Demo draft privacy note for the appointment request form on the Haldane Auto Care demo site, a fictional business.">
+  <section class="pv container">
+    <p class="t-mono-label pv__eyebrow">PRIVACY · DEMO DRAFT</p>
+    <h1 class="t-display-md">Privacy (demo draft)</h1>
+    <p class="pv__draft">DRAFT. A person must review this before any real use.</p>
+    <p class="pv__body">
+      This is a demo. The details you enter in the appointment form are stored for 24 hours so we can show how the
+      feature works, then deleted. They are used only to show this demo and are not shared or sold. On a live client
+      site the form states what is collected and why, and requests are kept for 12 months. Questions: call
+      <a href={site.phone.href}>{site.phone.display}</a> (sample number).
+    </p>
+    <div class="pv__actions">
+      <Button href="/#book" variant="outline">Back to the request form</Button>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .pv { display: flex; flex-direction: column; gap: var(--space-md); padding-block: var(--space-4xl); }
+  .pv__eyebrow { color: var(--color-accent-text); }
+  /* Visible draft line: Info-alert look (neutral fill, ink hairline). */
+  .pv__draft {
+    align-self: flex-start;
+    padding: 10px 14px;
+    border: 1px solid var(--color-ink);
+    border-radius: var(--radius-sharp);
+    background: var(--color-neutral);
+    font: 500 var(--text-mono-label) var(--font-mono);
+    letter-spacing: var(--tracking-mono-label);
+  }
+  .pv__body { max-width: 65ch; font: 400 var(--text-body-lg) var(--font-sans); }
+  .pv__body a { color: var(--color-ink); font-weight: 700; }
+  .pv__actions { margin-top: var(--space-xs); }
+</style>
